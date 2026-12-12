@@ -1,0 +1,2540 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>EARLIEST-H: CSC 500 final talk</title>
+<style>
+:root{--ground:#ffffff;--ink:#000000;--invert:#000000;--on-invert:#ffffff;--space-1:8px;--space-2:16px;--space-3:32px;--space-4:64px;--line-1:2px;--line-2:4px;--line-3:8px;}
+section{padding:128px;background:var(--ground);color:var(--ink);font-family:'OpenDyslexic','DejaVu Sans',Verdana,sans-serif;font-size:32px;line-height:1.45;display:flex;flex-direction:column;gap:var(--space-3);}
+section.inv{background:var(--invert);color:var(--on-invert);}
+h1,h2,h3{font-family:'OpenDyslexic Bold','DejaVu Sans',Verdana,sans-serif;font-weight:400;margin:0;color:inherit;}
+h1{font-size:88px;line-height:1.05;}
+h2{font-size:48px;line-height:1.2;padding-bottom:var(--space-2);border-bottom:var(--line-3) solid var(--ink);}
+h3{font-size:32px;line-height:1.3;}
+p{margin:0;}
+b{font-family:'OpenDyslexic Bold','DejaVu Sans',Verdana,sans-serif;font-weight:400;}
+.lead{font-size:40px;line-height:1.35;}
+.small{font-size:24px;line-height:1.45;}
+.sym{font-family:'DejaVu Sans',Verdana,sans-serif;}
+.mono{font-family:'DejaVu Sans Mono',Menlo,monospace;}
+.code{font-family:'DejaVu Sans Mono',Menlo,monospace;font-size:24px;line-height:1.5;border:var(--line-1) solid var(--ink);padding:var(--space-3);display:flex;flex-direction:column;}
+.code p{font-family:'DejaVu Sans Mono',Menlo,monospace;font-size:24px;}
+.code .i1{padding-left:48px;}
+.code .i2{padding-left:96px;}
+.row{display:flex;gap:var(--space-4);align-items:flex-start;}
+.col{display:flex;flex-direction:column;gap:var(--space-3);flex:1;}
+.box{border:var(--line-1) solid var(--ink);padding:var(--space-3);display:flex;flex-direction:column;gap:var(--space-2);}
+.invbox{background:var(--invert);color:var(--on-invert);padding:var(--space-3);display:flex;flex-direction:column;gap:var(--space-2);}
+.num{font-family:'OpenDyslexic Bold','DejaVu Sans',Verdana,sans-serif;font-size:64px;line-height:1.05;}
+.stats{display:flex;gap:0;}
+.stats .box{flex:1;}
+.stats .box+.box{border-left:none;}
+table{border-collapse:collapse;width:100%;}
+th,td{border:var(--line-1) solid var(--ink);padding:10px var(--space-2);font-size:24px;line-height:1.35;text-align:left;vertical-align:top;}
+th{background:var(--ground);font-family:'OpenDyslexic Bold','DejaVu Sans',Verdana,sans-serif;font-weight:400;}
+td.n,th.n{text-align:right;font-variant-numeric:tabular-nums;}
+.fig{display:flex;flex-direction:column;gap:var(--space-1);}
+.caption{font-size:24px;line-height:1.4;}
+.foot{position:absolute;left:128px;bottom:56px;width:1664px;font-size:24px;}
+.refs p{font-size:24px;line-height:1.4;padding-left:48px;text-indent:-48px;}
+
+html,body{margin:0;height:100%;background:#fff;overflow:hidden}
+#stage{position:absolute;left:0;top:0;width:1920px;height:1080px;transform-origin:0 0}
+.slide{display:none;position:absolute;inset:0}
+.slide.on{display:block}
+.slide>section{width:1920px;height:1080px;box-sizing:border-box;position:relative;overflow:hidden}
+.terms{position:absolute;left:128px;right:128px;bottom:20px;font-size:17px;line-height:1.35;border-top:2px solid currentColor;padding-top:6px}
+.terms b{font-size:17px}
+svg.anim text{font-family:'OpenDyslexic','DejaVu Sans',Verdana,sans-serif}
+#pg{position:fixed;right:10px;bottom:6px;font:12px sans-serif;color:#888}
+</style></head><body>
+<div id="stage">
+<div class="slide"><section id="cover" class="inv">
+<div style="flex:1"></div>
+<h1>Earliest-completion advance reservation under a hop limit</h1>
+<p class="lead">EARLIEST-H, an exact hop-indexed search, tested against current practice</p>
+<div style="flex:1"></div>
+<p class="small">Rostislav Peltekov. CSC 500 Research Methods, Dr. Liudong Zuo. Department of Computer Science, California State University, Dominguez Hills. Final research presentation, 12 December 2026.</p>
+
+<div class="terms"><b>Terms</b> <b>EARLIEST-H</b> exact window search using HOP-WIDEST · <b>H</b> hop limit, the most links a path may use</div></section>
+</div>
+<div class="slide"><section id="problem">
+<h2>A flexible reservation must also respect a hop limit</h2>
+<p>A flexible request gives a volume D, a window [t<sub>E</sub>, t<sub>L</sub>] and a top rate M<sub>max</sub>; the scheduler of [1] picks the path, rate and start that finish earliest. Operators also cap a path at H links; OSCARS uses ten [1].</p>
+<div class="fig">
+<svg width="1664" height="270" viewBox="0 0 1664 300" preserveAspectRatio="xMinYMid meet" aria-label="Four nodes s, a, b, d. A direct link from s to d has 10 Gb/s free. A three-link chain s, a, b, d has 100 Gb/s free on every link. With H equal to 2, the chain is too long.">
+<g font-family="OpenDyslexic, DejaVu Sans, sans-serif" font-size="28" fill="#000">
+<line x1="160" y1="250" x2="1440" y2="250" stroke="#000" stroke-width="4"/>
+<line x1="160" y1="250" x2="560" y2="80" stroke="#000" stroke-width="2" stroke-dasharray="14 10"/>
+<line x1="600" y1="60" x2="1040" y2="60" stroke="#000" stroke-width="2" stroke-dasharray="14 10"/>
+<line x1="1080" y1="80" x2="1440" y2="250" stroke="#000" stroke-width="2" stroke-dasharray="14 10"/>
+<rect x="100" y="210" width="80" height="80" fill="#fff" stroke="#000" stroke-width="4"/><text x="128" y="262">s</text>
+<rect x="540" y="20" width="80" height="80" fill="#fff" stroke="#000" stroke-width="4"/><text x="566" y="72">a</text>
+<rect x="1020" y="20" width="80" height="80" fill="#fff" stroke="#000" stroke-width="4"/><text x="1046" y="72">b</text>
+<rect x="1420" y="210" width="80" height="80" fill="#fff" stroke="#000" stroke-width="4"/><text x="1446" y="262">d</text>
+<text x="300" y="140">100</text><text x="780" y="44">100</text><text x="1240" y="140">100 Gb/s</text>
+<text x="640" y="300">10 Gb/s, one link</text>
+</g>
+</svg>
+<p class="caption">Hop limit H = 2. Solid: one link, 10 Gb/s free. Dashed: three links, 100 Gb/s free each.</p>
+</div>
+<p>One widest-path label per node keeps only the chain at d, so <b>the only route within H is lost</b>. Pruning by hop distance [1, Sec. VI-C] removes nothing here.</p>
+
+<div class="terms"><b>Terms</b> <b>D</b> data volume · <b>[t<sub>E</sub>, t<sub>L</sub>]</b> request window: earliest start, latest end · <b>M<sub>max</sub></b> highest rate the end systems can use · <b>H</b> hop limit, the most links a path may use · <b>Gb/s</b> gigabits per second</div></section>
+</div>
+<div class="slide" data-anim="a1"><section><h2>One label per node loses the only legal route</h2><svg class="anim" viewBox="0 0 1664 640" width="1664" height="640"></svg><div class="terms"><b>Terms</b> <b>H</b> hop limit, the most links a path may use · <b>Gb/s</b> gigabits per second</div></section></div>
+<div class="slide"><section id="gap">
+<h2>Related work leaves one gap</h2>
+<table>
+<tr><th>Approach</th><th>Picks rate and start</th><th>Exact hop limit</th></tr>
+<tr><td>Window search, widest path [1]</td><td>Yes</td><td>No</td></tr>
+<tr><td>CSPF, current practice [2]</td><td>No: both given</td><td>Yes</td></tr>
+<tr><td>Hop-indexed Bellman–Ford [3], [4]</td><td>No: static graph</td><td>Yes</td></tr>
+<tr><td><b>EARLIEST-H, this work</b></td><td><b>Yes</b></td><td><b>Yes, proved</b></td></tr>
+</table>
+<p>Contributions: EARLIEST-H, proved exact; a validated harness with practice-style baselines, among them Route B, an exact rate-first search built from CSPF; and experiments on three research networks, on fixed states and with committed arrivals.</p>
+
+<div class="terms"><b>Terms</b> <b>CSPF</b> constrained shortest path first: prune links lacking the rate, then fewest-hop search · <b>Route B</b> exact rate-first search built from CSPF · <b>H</b> hop limit, the most links a path may use</div></section>
+</div>
+<div class="slide"><section id="algorithm">
+<h2>EARLIEST-H keeps the window search and replaces the path step</h2>
+<div class="row">
+<div class="col" style="flex:0 0 900px;">
+<p>Every window between capacity changes is tried; in each, HOP-WIDEST finds the widest route of at most H links:</p>
+<div class="box"><p class="sym" style="font-size:32px;">W<sub>h</sub>(v) = max{ W<sub>h−1</sub>(v), max<sub>(u,v)</sub> min( W<sub>h−1</sub>(u), x<sub>uv</sub> ) }</p></div>
+<p>One label per node and hop count. Layer h reads only layer h − 1, so no route longer than H can form.</p>
+</div>
+<div class="col">
+<div class="box"><h3>Exact</h3><p class="small">Proved by four lemmas.</p></div>
+<div class="box"><h3>Cost</h3><p class="small sym">O(q² · H · (n + m)), q time steps</p></div>
+<div class="box"><h3>Route B</h3><p class="small">Rate first, CSPF inside. Also exact. <span class="sym">O(R · q · (n + m))</span>, R rates</p></div>
+</div>
+</div>
+
+<div class="terms"><b>Terms</b> <b>EARLIEST-H</b> exact window search using HOP-WIDEST · <b>H</b> hop limit, the most links a path may use · <b>W<sub>h</sub>(v)</b> widest bottleneck (largest minimum free bandwidth) of any route from the source to v with at most h links · <b>x<sub>uv</sub></b> free bandwidth on link (u, v) throughout the current window · <b>O(·)</b> order of growth of running time · <b>T<sub>0</sub> … T<sub>q</sub></b> step boundaries, times at which some link’s free bandwidth changes; q = number of steps · <b>n, m</b> numbers of nodes and links · <b>Route B</b> exact rate-first search built from CSPF · <b>CSPF</b> constrained shortest path first: prune links lacking the rate, then fewest-hop search · <b>R</b> number of distinct candidate rates (M<sub>max</sub> plus the free-bandwidth values)</div></section>
+</div>
+<div class="slide" data-anim="a2"><section><h2>HOP-WIDEST fills one layer per hop</h2><svg class="anim" viewBox="0 0 1664 640" width="1664" height="640"></svg><div class="terms"><b>Terms</b> <b>W<sub>h</sub>(v)</b> widest bottleneck (largest minimum free bandwidth) of any route from the source to v with at most h links · <b>x<sub>uv</sub></b> free bandwidth on link (u, v) throughout the current window · <b>h</b> hop count of a layer, 0 … H · <b>H</b> hop limit, the most links a path may use</div></section></div>
+<div class="slide"><section id="validation">
+<h2>Validated three ways before any experiment</h2>
+<div class="stats">
+<div class="box"><p class="num">12,000</p><p class="small">random small instances against an exhaustive oracle: every path of at most H links, every start on a fine grid</p></div>
+<div class="box"><p class="num">0</p><p class="small">failures on seven checks for EARLIEST-H and five for the baselines, Route B included</p></div>
+<div class="box"><p class="num">32,400</p><p class="small">request and hop-limit pairs in the sweep where EARLIEST-H and Route B, built independently, agree</p></div>
+</div>
+<p>Every output also passes a certificate checker that rereads the raw capacity and confirms the rate on each link for the whole interval, the volume, the window and the hop count. Metamorphic tests confirm the direction of change: a larger H, M<sub>max</sub> or window never delays the finish.</p>
+
+<div class="terms"><b>Terms</b> <b>EARLIEST-H</b> exact window search using HOP-WIDEST · <b>H</b> hop limit, the most links a path may use · <b>M<sub>max</sub></b> highest rate the end systems can use · <b>Route B</b> exact rate-first search built from CSPF</div></section>
+</div>
+<div class="slide" data-anim="a3"><section><h2>The window search keeps the best and stops early</h2><svg class="anim" viewBox="0 0 1664 640" width="1664" height="640"></svg><div class="terms"><b>Terms</b> <b>T<sub>0</sub> … T<sub>q</sub></b> step boundaries, times at which some link’s free bandwidth changes; q = number of steps · <b>M</b> reservation rate, on [t<sub>s</sub>, t<sub>e</sub>) with t<sub>e</sub> = t<sub>s</sub> + D/M · <b>M<sub>max</sub></b> highest rate the end systems can use · <b>D</b> data volume · <b>min (t<sub>e</sub>, −t<sub>s</sub>)</b> earliest finish, then latest start</div></section></div>
+<div class="slide"><section id="design">
+<h2>Five methods, three topologies, three experiments</h2>
+<table>
+<tr><th>Method</th><th>Path rule</th><th>Role</th></tr>
+<tr><td><b>EARLIEST-H</b></td><td>Widest within H</td><td>Proposed, exact</td></tr>
+<tr><td>Route B</td><td>CSPF per rate</td><td>Practice-style, exact</td></tr>
+<tr><td>B1</td><td>Widest, no limit</td><td>Search of [1] as published</td></tr>
+<tr><td>B1 + CSPF</td><td>B1’s schedule, fewest hops</td><td>Fairest repair of [1]</td></tr>
+<tr><td>CSPF at M<sub>max</sub></td><td>Fixed rate, fewest hops</td><td>Non-flexible practice</td></tr>
+</table>
+<p class="small">Abilene, GÉANT and ESnet from the Topology Zoo [5], 10 Gb/s per link. A: 3,600 paired requests on fixed states, H = 2 to 10. B: committed arrivals over 150 h, load ρ = 0.5, 1, 2. C: running time as the number of distinct rates grows.</p>
+
+<div class="terms"><b>Terms</b> <b>EARLIEST-H</b> exact window search using HOP-WIDEST · <b>Route B</b> exact rate-first search built from CSPF · <b>B1</b> Balman et al.’s widest-path search as published · <b>B1+CSPF</b> B1’s schedule with its path repaired by CSPF · <b>CSPF</b> constrained shortest path first: prune links lacking the rate, then fewest-hop search · <b>M<sub>max</sub></b> highest rate the end systems can use · <b>H</b> hop limit, the most links a path may use · <b>ρ</b> offered load · <b>Gb/s</b> gigabits per second</div></section>
+</div>
+<div class="slide"><section id="hcost">
+<h2>A hop limit of ten costs almost nothing; six costs a lot</h2>
+<div class="fig">
+<svg width="1664" viewBox="0 0 875.254062 222.206875" role="img" aria-label="Requests served against the hop limit H from 2 to 10 and with no limit, for Abilene, GÉANT and ESnet at 100, 400 and 1,600 background reservations. Curves rise and flatten; at H equal to 10 they are within one point of no limit." xmlns="http://www.w3.org/2000/svg" version="1.1">
+<defs>
+<style type="text/css">*{stroke-linejoin: round; stroke-linecap: butt}</style>
+</defs>
+<g id="figure_1">
+<g id="patch_1">
+<path d="M 0 222.206875 
+L 875.254062 222.206875 
+L 875.254062 0 
+L 0 0 
+z
+" style="fill: #ffffff"/>
+</g>
+<g id="axes_1">
+<g id="patch_2">
+<path d="M 70.39375 153.046875 
+L 311.060439 153.046875 
+L 311.060439 49.346875 
+L 70.39375 49.346875 
+z
+" style="fill: #ffffff"/>
+</g>
+<g id="matplotlib.axis_1">
+<g id="xtick_1">
+<g id="line2d_1">
+<defs>
+<path id="m1785752690" d="M 0 0 
+L 0 3.5 
+" style="stroke: #000000; stroke-width: 0.8"/>
+</defs>
+<g>
+<use xlink:href="#m1785752690" x="76.448258" y="153.046875" style="stroke: #000000; stroke-width: 0.8"/>
+</g>
+</g>
+<g id="text_1">
+<text style="font-size: 14px; font-family: 'OpenDyslexic', 'DejaVu Sans'; text-anchor: middle" x="76.448258" y="178.246875" transform="rotate(-0 76.448258 178.246875)">2</text>
+</g>
+</g>
+<g id="xtick_2">
+<g id="line2d_2">
+<g>
+<use xlink:href="#m1785752690" x="106.720797" y="153.046875" style="stroke: #000000; stroke-width: 0.8"/>
+</g>
+</g>
+<g id="text_2">
+<text style="font-size: 14px; font-family: 'OpenDyslexic', 'DejaVu Sans'; text-anchor: middle" x="106.720797" y="178.246875" transform="rotate(-0 106.720797 178.246875)">4</text>
+</g>
+</g>
+<g id="xtick_3">
+<g id="line2d_3">
+<g>
+<use xlink:href="#m1785752690" x="136.993337" y="153.046875" style="stroke: #000000; stroke-width: 0.8"/>
+</g>
+</g>
+<g id="text_3">
+<text style="font-size: 14px; font-family: 'OpenDyslexic', 'DejaVu Sans'; text-anchor: middle" x="136.993337" y="178.246875" transform="rotate(-0 136.993337 178.246875)">6</text>
+</g>
+</g>
+<g id="xtick_4">
+<g id="line2d_4">
+<g>
+<use xlink:href="#m1785752690" x="167.265876" y="153.046875" style="stroke: #000000; stroke-width: 0.8"/>
+</g>
+</g>
+<g id="text_4">
+<text style="font-size: 14px; font-family: 'OpenDyslexic', 'DejaVu Sans'; text-anchor: middle" x="167.265876" y="178.246875" transform="rotate(-0 167.265876 178.246875)">8</text>
+</g>
+</g>
+<g id="xtick_5">
+<g id="line2d_5">
+<g>
+<use xlink:href="#m1785752690" x="197.538416" y="153.046875" style="stroke: #000000; stroke-width: 0.8"/>
+</g>
+</g>
+<g id="text_5">
+<text style="font-size: 14px; font-family: 'OpenDyslexic', 'DejaVu Sans'; text-anchor: middle" x="197.538416" y="178.246875" transform="rotate(-0 197.538416 178.246875)">10</text>
+</g>
+</g>
+<g id="xtick_6">
+<g id="line2d_6">
+<g>
+<use xlink:href="#m1785752690" x="227.810955" y="153.046875" style="stroke: #000000; stroke-width: 0.8"/>
+</g>
+</g>
+<g id="text_6">
+<text style="font-size: 14px; font-family: 'OpenDyslexic', 'DejaVu Sans'; text-anchor: middle" x="227.810955" y="178.246875" transform="rotate(-0 227.810955 178.246875)">none</text>
+</g>
+</g>
+<g id="text_7">
+<text style="font-size: 14px; font-family: 'OpenDyslexic', 'DejaVu Sans'; text-anchor: middle" x="190.727094" y="207.726875" transform="rotate(-0 190.727094 207.726875)">hop limit H</text>
+</g>
+</g>
+<g id="matplotlib.axis_2">
+<g id="ytick_1">
+<g id="line2d_7">
+<defs>
+<path id="m748e9b0ec0" d="M 0 0 
+L -3.5 0 
+" style="stroke: #000000; stroke-width: 0.8"/>
+</defs>
+<g>
+<use xlink:href="#m748e9b0ec0" x="70.39375" y="153.046875" style="stroke: #000000; stroke-width: 0.8"/>
+</g>
+</g>
+<g id="text_8">
+<text style="font-size: 14px; font-family: 'OpenDyslexic', 'DejaVu Sans'; text-anchor: end" x="63.39375" y="162.146875" transform="rotate(-0 63.39375 162.146875)">0</text>
+</g>
+</g>
+<g id="ytick_2">
+<g id="line2d_8">
+<g>
+<use xlink:href="#m748e9b0ec0" x="70.39375" y="101.196875" style="stroke: #000000; stroke-width: 0.8"/>
+</g>
+</g>
+<g id="text_9">
+<text style="font-size: 14px; font-family: 'OpenDyslexic', 'DejaVu Sans'; text-anchor: end" x="63.39375" y="110.296875" transform="rotate(-0 63.39375 110.296875)">50</text>
+</g>
+</g>
+<g id="ytick_3">
+<g id="line2d_9">
+<g>
+<use xlink:href="#m748e9b0ec0" x="70.39375" y="49.346875" style="stroke: #000000; stroke-width: 0.8"/>
+</g>
+</g>
+<g id="text_10">
+<text style="font-size: 14px; font-family: 'OpenDyslexic', 'DejaVu Sans'; text-anchor: end" x="63.39375" y="58.446875" transform="rotate(-0 63.39375 58.446875)">100</text>
+</g>
+</g>
+<g id="text_11">
+<text style="font-size: 14px; font-family: 'OpenDyslexic', 'DejaVu Sans'; text-anchor: middle" x="25.4" y="101.196875" transform="rotate(-90 25.4 101.196875)">requests served (%)</text>
+</g>
+</g>
+<g id="line2d_10">
+<path d="M 76.448258 99.122875 
+L 91.584528 79.679125 
+L 106.720797 65.679625 
+L 121.857067 58.679875 
+L 136.993337 57.902125 
+L 152.129607 57.642875 
+L 167.265876 57.642875 
+L 182.402146 57.642875 
+L 197.538416 57.642875 
+" clip-path="url(#p3e14146c8c)" style="fill: none; stroke: #000000; stroke-width: 1.2; stroke-linecap: square"/>
+</g>
+<g id="line2d_11">
+<defs>
+<path id="m7d82b4c38a" d="M -1.75 1.75 
+L 1.75 1.75 
+L 1.75 -1.75 
+L -1.75 -1.75 
+z
+" style="stroke: #000000; stroke-linejoin: miter"/>
+</defs>
+<g clip-path="url(#p3e14146c8c)">
+<use xlink:href="#m7d82b4c38a" x="227.810955" y="57.642875" style="stroke: #000000; stroke-linejoin: miter"/>
+</g>
+</g>
+<g id="line2d_12">
+<path d="M 76.448258 108.196625 
+L 91.584528 93.678625 
+L 106.720797 79.419875 
+L 121.857067 76.049625 
+L 136.993337 76.049625 
+L 152.129607 75.790375 
+L 167.265876 75.790375 
+L 182.402146 75.790375 
+L 197.538416 75.790375 
+" clip-path="url(#p3e14146c8c)" style="fill: none; stroke: #000000; stroke-width: 2.6; stroke-linecap: square"/>
+</g>
+<g id="line2d_13">
+<g clip-path="url(#p3e14146c8c)">
+<use xlink:href="#m7d82b4c38a" x="227.810955" y="75.790375" style="stroke: #000000; stroke-linejoin: miter"/>
+</g>
+</g>
+<g id="line2d_14">
+<path d="M 76.448258 130.492125 
+L 91.584528 120.640625 
+L 106.720797 116.492625 
+L 121.857067 115.455625 
+L 136.993337 115.455625 
+L 152.129607 115.455625 
+L 167.265876 115.455625 
+L 182.402146 115.455625 
+L 197.538416 115.455625 
+" clip-path="url(#p3e14146c8c)" style="fill: none; stroke-dasharray: 7,4.2; stroke-dashoffset: 0; stroke: #000000; stroke-width: 1.4"/>
+</g>
+<g id="line2d_15">
+<g clip-path="url(#p3e14146c8c)">
+<use xlink:href="#m7d82b4c38a" x="227.810955" y="115.455625" style="stroke: #000000; stroke-linejoin: miter"/>
+</g>
+</g>
+<g id="patch_3">
+<path d="M 70.39375 153.046875 
+L 70.39375 49.346875 
+" style="fill: none; stroke: #000000; stroke-linejoin: miter; stroke-linecap: square"/>
+</g>
+<g id="patch_4">
+<path d="M 70.39375 153.046875 
+L 311.060439 153.046875 
+" style="fill: none; stroke: #000000; stroke-linejoin: miter; stroke-linecap: square"/>
+</g>
+<g id="patch_5">
+<path d="M 243.972623 115.455625 
+Q 236.892029 115.455625 229.811435 115.455625 
+" style="fill: none; stroke: #000000; stroke-width: 0.5; stroke-linecap: round"/>
+</g>
+<g id="text_12">
+<text style="font-size: 13px; font-family: 'OpenDyslexic', 'DejaVu Sans'; text-anchor: start" x="245.974479" y="120.525625" transform="rotate(-0 245.974479 120.525625)">r = 1600</text>
+</g>
+<g id="patch_6">
+<path d="M 243.972528 75.790375 
+Q 236.891976 75.790375 229.811423 75.790375 
+" style="fill: none; stroke: #000000; stroke-width: 0.5; stroke-linecap: round"/>
+</g>
+<g id="text_13">
+<text style="font-size: 13px; font-family: 'OpenDyslexic', 'DejaVu Sans'; text-anchor: start" x="245.974479" y="80.860375" transform="rotate(-0 245.974479 80.860375)">r = 400</text>
+</g>
+<g id="patch_7">
+<path d="M 243.972325 57.642875 
+Q 236.891862 57.642875 229.811398 57.642875 
+" style="fill: none; stroke: #000000; stroke-width: 0.5; stroke-linecap: round"/>
+</g>
+<g id="text_14">
+<text style="font-size: 13px; font-family: 'OpenDyslexic', 'DejaVu Sans'; text-anchor: start" x="245.974479" y="62.712875" transform="rotate(-0 245.974479 62.712875)">r = 100</text>
+</g>
+<g id="text_15">
+<text style="font-size: 15px; font-family: 'OpenDyslexic', 'DejaVu Sans'; text-anchor: start" x="70.39375" y="41.546875" transform="rotate(-0 70.39375 41.546875)">Abilene</text>
+</g>
+</g>
+<g id="axes_2">
+<g id="patch_8">
+<path d="M 345.480417 153.046875 
+L 586.147106 153.046875 
+L 586.147106 49.346875 
+L 345.480417 49.346875 
+z
+" style="fill: #ffffff"/>
+</g>
+<g id="matplotlib.axis_3">
+<g id="xtick_7">
+<g id="line2d_16">
+<g>
+<use xlink:href="#m1785752690" x="351.534925" y="153.046875" style="stroke: #000000; stroke-width: 0.8"/>
+</g>
+</g>
+<g id="text_16">
+<text style="font-size: 14px; font-family: 'OpenDyslexic', 'DejaVu Sans'; text-anchor: middle" x="351.534925" y="178.246875" transform="rotate(-0 351.534925 178.246875)">2</text>
+</g>
+</g>
+<g id="xtick_8">
+<g id="line2d_17">
+<g>
+<use xlink:href="#m1785752690" x="381.807464" y="153.046875" style="stroke: #000000; stroke-width: 0.8"/>
+</g>
+</g>
+<g id="text_17">
+<text style="font-size: 14px; font-family: 'OpenDyslexic', 'DejaVu Sans'; text-anchor: middle" x="381.807464" y="178.246875" transform="rotate(-0 381.807464 178.246875)">4</text>
+</g>
+</g>
+<g id="xtick_9">
+<g id="line2d_18">
+<g>
+<use xlink:href="#m1785752690" x="412.080004" y="153.046875" style="stroke: #000000; stroke-width: 0.8"/>
+</g>
+</g>
+<g id="text_18">
+<text style="font-size: 14px; font-family: 'OpenDyslexic', 'DejaVu Sans'; text-anchor: middle" x="412.080004" y="178.246875" transform="rotate(-0 412.080004 178.246875)">6</text>
+</g>
+</g>
+<g id="xtick_10">
+<g id="line2d_19">
+<g>
+<use xlink:href="#m1785752690" x="442.352543" y="153.046875" style="stroke: #000000; stroke-width: 0.8"/>
+</g>
+</g>
+<g id="text_19">
+<text style="font-size: 14px; font-family: 'OpenDyslexic', 'DejaVu Sans'; text-anchor: middle" x="442.352543" y="178.246875" transform="rotate(-0 442.352543 178.246875)">8</text>
+</g>
+</g>
+<g id="xtick_11">
+<g id="line2d_20">
+<g>
+<use xlink:href="#m1785752690" x="472.625082" y="153.046875" style="stroke: #000000; stroke-width: 0.8"/>
+</g>
+</g>
+<g id="text_20">
+<text style="font-size: 14px; font-family: 'OpenDyslexic', 'DejaVu Sans'; text-anchor: middle" x="472.625082" y="178.246875" transform="rotate(-0 472.625082 178.246875)">10</text>
+</g>
+</g>
+<g id="xtick_12">
+<g id="line2d_21">
+<g>
+<use xlink:href="#m1785752690" x="502.897622" y="153.046875" style="stroke: #000000; stroke-width: 0.8"/>
+</g>
+</g>
+<g id="text_21">
+<text style="font-size: 14px; font-family: 'OpenDyslexic', 'DejaVu Sans'; text-anchor: middle" x="502.897622" y="178.246875" transform="rotate(-0 502.897622 178.246875)">none</text>
+</g>
+</g>
+<g id="text_22">
+<text style="font-size: 14px; font-family: 'OpenDyslexic', 'DejaVu Sans'; text-anchor: middle" x="465.813761" y="207.726875" transform="rotate(-0 465.813761 207.726875)">hop limit H</text>
+</g>
+</g>
+<g id="matplotlib.axis_4">
+<g id="ytick_4">
+<g id="line2d_22">
+<g>
+<use xlink:href="#m748e9b0ec0" x="345.480417" y="153.046875" style="stroke: #000000; stroke-width: 0.8"/>
+</g>
+</g>
+</g>
+<g id="ytick_5">
+<g id="line2d_23">
+<g>
+<use xlink:href="#m748e9b0ec0" x="345.480417" y="101.196875" style="stroke: #000000; stroke-width: 0.8"/>
+</g>
+</g>
+</g>
+<g id="ytick_6">
+<g id="line2d_24">
+<g>
+<use xlink:href="#m748e9b0ec0" x="345.480417" y="49.346875" style="stroke: #000000; stroke-width: 0.8"/>
+</g>
+</g>
+</g>
+</g>
+<g id="line2d_25">
+<path d="M 351.534925 124.270125 
+L 366.671194 103.270875 
+L 381.807464 83.308625 
+L 396.943734 71.123875 
+L 412.080004 62.050125 
+L 427.216273 58.939125 
+L 442.352543 58.939125 
+L 457.488813 58.939125 
+L 472.625082 58.939125 
+" clip-path="url(#pfa1f0187e5)" style="fill: none; stroke: #000000; stroke-width: 1.2; stroke-linecap: square"/>
+</g>
+<g id="line2d_26">
+<g clip-path="url(#pfa1f0187e5)">
+<use xlink:href="#m7d82b4c38a" x="502.897622" y="58.939125" style="stroke: #000000; stroke-linejoin: miter"/>
+</g>
+</g>
+<g id="line2d_27">
+<path d="M 351.534925 131.529125 
+L 366.671194 109.233625 
+L 381.807464 90.308375 
+L 396.943734 74.753375 
+L 412.080004 65.938875 
+L 427.216273 63.087125 
+L 442.352543 61.790875 
+L 457.488813 61.531625 
+L 472.625082 61.531625 
+" clip-path="url(#pfa1f0187e5)" style="fill: none; stroke: #000000; stroke-width: 2.6; stroke-linecap: square"/>
+</g>
+<g id="line2d_28">
+<g clip-path="url(#pfa1f0187e5)">
+<use xlink:href="#m7d82b4c38a" x="502.897622" y="61.013125" style="stroke: #000000; stroke-linejoin: miter"/>
+</g>
+</g>
+<g id="line2d_29">
+<path d="M 351.534925 134.121625 
+L 366.671194 114.937125 
+L 381.807464 98.604375 
+L 396.943734 86.160375 
+L 412.080004 78.901375 
+L 427.216273 76.308875 
+L 442.352543 75.012625 
+L 457.488813 73.975625 
+L 472.625082 73.716375 
+" clip-path="url(#pfa1f0187e5)" style="fill: none; stroke-dasharray: 7,4.2; stroke-dashoffset: 0; stroke: #000000; stroke-width: 1.4"/>
+</g>
+<g id="line2d_30">
+<g clip-path="url(#pfa1f0187e5)">
+<use xlink:href="#m7d82b4c38a" x="502.897622" y="73.197875" style="stroke: #000000; stroke-linejoin: miter"/>
+</g>
+</g>
+<g id="patch_9">
+<path d="M 345.480417 153.046875 
+L 345.480417 49.346875 
+" style="fill: none; stroke: #000000; stroke-linejoin: miter; stroke-linecap: square"/>
+</g>
+<g id="patch_10">
+<path d="M 345.480417 153.046875 
+L 586.147106 153.046875 
+" style="fill: none; stroke: #000000; stroke-linejoin: miter; stroke-linecap: square"/>
+</g>
+<g id="patch_11">
+<path d="M 519.05929 73.197875 
+Q 511.978696 73.197875 504.898102 73.197875 
+" style="fill: none; stroke: #000000; stroke-width: 0.5; stroke-linecap: round"/>
+</g>
+<g id="text_23">
+<text style="font-size: 13px; font-family: 'OpenDyslexic', 'DejaVu Sans'; text-anchor: start" x="521.061146" y="78.267875" transform="rotate(-0 521.061146 78.267875)">r = 1600</text>
+</g>
+<g id="patch_12">
+<path d="M 519.059194 60.930448 
+Q 511.978642 60.96667 504.89809 61.002891 
+" style="fill: none; stroke: #000000; stroke-width: 0.5; stroke-linecap: round"/>
+</g>
+<g id="text_24">
+<text style="font-size: 13px; font-family: 'OpenDyslexic', 'DejaVu Sans'; text-anchor: start" x="521.061146" y="65.823875" transform="rotate(-0 521.061146 65.823875)">r = 400</text>
+</g>
+<g id="patch_13">
+<path d="M 519.058992 55.489679 
+Q 511.954855 57.00597 504.850717 58.522261 
+" style="fill: none; stroke: #000000; stroke-width: 0.5; stroke-linecap: round"/>
+</g>
+<g id="text_25">
+<text style="font-size: 13px; font-family: 'OpenDyslexic', 'DejaVu Sans'; text-anchor: start" x="521.061146" y="53.379875" transform="rotate(-0 521.061146 53.379875)">r = 100</text>
+</g>
+<g id="text_26">
+<text style="font-size: 15px; font-family: 'OpenDyslexic', 'DejaVu Sans'; text-anchor: start" x="345.480417" y="41.546875" transform="rotate(-0 345.480417 41.546875)">GÉANT 2012</text>
+</g>
+</g>
+<g id="axes_3">
+<g id="patch_14">
+<path d="M 620.567083 153.046875 
+L 861.233772 153.046875 
+L 861.233772 49.346875 
+L 620.567083 49.346875 
+z
+" style="fill: #ffffff"/>
+</g>
+<g id="matplotlib.axis_5">
+<g id="xtick_13">
+<g id="line2d_31">
+<g>
+<use xlink:href="#m1785752690" x="626.621591" y="153.046875" style="stroke: #000000; stroke-width: 0.8"/>
+</g>
+</g>
+<g id="text_27">
+<text style="font-size: 14px; font-family: 'OpenDyslexic', 'DejaVu Sans'; text-anchor: middle" x="626.621591" y="178.246875" transform="rotate(-0 626.621591 178.246875)">2</text>
+</g>
+</g>
+<g id="xtick_14">
+<g id="line2d_32">
+<g>
+<use xlink:href="#m1785752690" x="656.894131" y="153.046875" style="stroke: #000000; stroke-width: 0.8"/>
+</g>
+</g>
+<g id="text_28">
+<text style="font-size: 14px; font-family: 'OpenDyslexic', 'DejaVu Sans'; text-anchor: middle" x="656.894131" y="178.246875" transform="rotate(-0 656.894131 178.246875)">4</text>
+</g>
+</g>
+<g id="xtick_15">
+<g id="line2d_33">
+<g>
+<use xlink:href="#m1785752690" x="687.16667" y="153.046875" style="stroke: #000000; stroke-width: 0.8"/>
+</g>
+</g>
+<g id="text_29">
+<text style="font-size: 14px; font-family: 'OpenDyslexic', 'DejaVu Sans'; text-anchor: middle" x="687.16667" y="178.246875" transform="rotate(-0 687.16667 178.246875)">6</text>
+</g>
+</g>
+<g id="xtick_16">
+<g id="line2d_34">
+<g>
+<use xlink:href="#m1785752690" x="717.43921" y="153.046875" style="stroke: #000000; stroke-width: 0.8"/>
+</g>
+</g>
+<g id="text_30">
+<text style="font-size: 14px; font-family: 'OpenDyslexic', 'DejaVu Sans'; text-anchor: middle" x="717.43921" y="178.246875" transform="rotate(-0 717.43921 178.246875)">8</text>
+</g>
+</g>
+<g id="xtick_17">
+<g id="line2d_35">
+<g>
+<use xlink:href="#m1785752690" x="747.711749" y="153.046875" style="stroke: #000000; stroke-width: 0.8"/>
+</g>
+</g>
+<g id="text_31">
+<text style="font-size: 14px; font-family: 'OpenDyslexic', 'DejaVu Sans'; text-anchor: middle" x="747.711749" y="178.246875" transform="rotate(-0 747.711749 178.246875)">10</text>
+</g>
+</g>
+<g id="xtick_18">
+<g id="line2d_36">
+<g>
+<use xlink:href="#m1785752690" x="777.984289" y="153.046875" style="stroke: #000000; stroke-width: 0.8"/>
+</g>
+</g>
+<g id="text_32">
+<text style="font-size: 14px; font-family: 'OpenDyslexic', 'DejaVu Sans'; text-anchor: middle" x="777.984289" y="178.246875" transform="rotate(-0 777.984289 178.246875)">none</text>
+</g>
+</g>
+<g id="text_33">
+<text style="font-size: 14px; font-family: 'OpenDyslexic', 'DejaVu Sans'; text-anchor: middle" x="740.900428" y="207.726875" transform="rotate(-0 740.900428 207.726875)">hop limit H</text>
+</g>
+</g>
+<g id="matplotlib.axis_6">
+<g id="ytick_7">
+<g id="line2d_37">
+<g>
+<use xlink:href="#m748e9b0ec0" x="620.567083" y="153.046875" style="stroke: #000000; stroke-width: 0.8"/>
+</g>
+</g>
+</g>
+<g id="ytick_8">
+<g id="line2d_38">
+<g>
+<use xlink:href="#m748e9b0ec0" x="620.567083" y="101.196875" style="stroke: #000000; stroke-width: 0.8"/>
+</g>
+</g>
+</g>
+<g id="ytick_9">
+<g id="line2d_39">
+<g>
+<use xlink:href="#m748e9b0ec0" x="620.567083" y="49.346875" style="stroke: #000000; stroke-width: 0.8"/>
+</g>
+</g>
+</g>
+</g>
+<g id="line2d_40">
+<path d="M 626.621591 141.639875 
+L 641.757861 119.344375 
+L 656.894131 103.530125 
+L 672.0304 84.864125 
+L 687.16667 68.012875 
+L 702.30294 61.272375 
+L 717.43921 59.976125 
+L 732.575479 58.420625 
+L 747.711749 58.420625 
+" clip-path="url(#p8b541fb2f1)" style="fill: none; stroke: #000000; stroke-width: 1.2; stroke-linecap: square"/>
+</g>
+<g id="line2d_41">
+<g clip-path="url(#p8b541fb2f1)">
+<use xlink:href="#m7d82b4c38a" x="777.984289" y="58.420625" style="stroke: #000000; stroke-linejoin: miter"/>
+</g>
+</g>
+<g id="line2d_42">
+<path d="M 626.621591 138.788125 
+L 641.757861 122.455375 
+L 656.894131 107.678125 
+L 672.0304 92.123125 
+L 687.16667 77.605125 
+L 702.30294 73.716375 
+L 717.43921 69.827625 
+L 732.575479 69.049875 
+L 747.711749 68.790625 
+" clip-path="url(#p8b541fb2f1)" style="fill: none; stroke: #000000; stroke-width: 2.6; stroke-linecap: square"/>
+</g>
+<g id="line2d_43">
+<g clip-path="url(#p8b541fb2f1)">
+<use xlink:href="#m7d82b4c38a" x="777.984289" y="68.790625" style="stroke: #000000; stroke-linejoin: miter"/>
+</g>
+</g>
+<g id="line2d_44">
+<path d="M 626.621591 144.232375 
+L 641.757861 132.825375 
+L 656.894131 119.344375 
+L 672.0304 105.344875 
+L 687.16667 98.604375 
+L 702.30294 91.604625 
+L 717.43921 89.271375 
+L 732.575479 87.456625 
+L 747.711749 87.197375 
+" clip-path="url(#p8b541fb2f1)" style="fill: none; stroke-dasharray: 7,4.2; stroke-dashoffset: 0; stroke: #000000; stroke-width: 1.4"/>
+</g>
+<g id="line2d_45">
+<g clip-path="url(#p8b541fb2f1)">
+<use xlink:href="#m7d82b4c38a" x="777.984289" y="86.938125" style="stroke: #000000; stroke-linejoin: miter"/>
+</g>
+</g>
+<g id="patch_15">
+<path d="M 620.567083 153.046875 
+L 620.567083 49.346875 
+" style="fill: none; stroke: #000000; stroke-linejoin: miter; stroke-linecap: square"/>
+</g>
+<g id="patch_16">
+<path d="M 620.567083 153.046875 
+L 861.233772 153.046875 
+" style="fill: none; stroke: #000000; stroke-linejoin: miter; stroke-linecap: square"/>
+</g>
+<g id="patch_17">
+<path d="M 794.145956 86.938125 
+Q 787.065362 86.938125 779.984768 86.938125 
+" style="fill: none; stroke: #000000; stroke-width: 0.5; stroke-linecap: round"/>
+</g>
+<g id="text_34">
+<text style="font-size: 13px; font-family: 'OpenDyslexic', 'DejaVu Sans'; text-anchor: start" x="796.147812" y="92.008125" transform="rotate(-0 796.147812 92.008125)">r = 1600</text>
+</g>
+<g id="patch_18">
+<path d="M 794.145861 68.790625 
+Q 787.065309 68.790625 779.984757 68.790625 
+" style="fill: none; stroke: #000000; stroke-width: 0.5; stroke-linecap: round"/>
+</g>
+<g id="text_35">
+<text style="font-size: 13px; font-family: 'OpenDyslexic', 'DejaVu Sans'; text-anchor: start" x="796.147812" y="73.860625" transform="rotate(-0 796.147812 73.860625)">r = 400</text>
+</g>
+<g id="patch_19">
+<path d="M 794.145659 57.747562 
+Q 787.065195 58.042438 779.984732 58.337314 
+" style="fill: none; stroke: #000000; stroke-width: 0.5; stroke-linecap: round"/>
+</g>
+<g id="text_36">
+<text style="font-size: 13px; font-family: 'OpenDyslexic', 'DejaVu Sans'; text-anchor: start" x="796.147812" y="61.416625" transform="rotate(-0 796.147812 61.416625)">r = 100</text>
+</g>
+<g id="text_37">
+<text style="font-size: 15px; font-family: 'OpenDyslexic', 'DejaVu Sans'; text-anchor: start" x="620.567083" y="41.546875" transform="rotate(-0 620.567083 41.546875)">ESnet</text>
+</g>
+</g>
+</g>
+<defs>
+<clipPath id="p3e14146c8c">
+<rect x="70.39375" y="49.346875" width="240.666689" height="103.7"/>
+</clipPath>
+<clipPath id="pfa1f0187e5">
+<rect x="345.480417" y="49.346875" width="240.666689" height="103.7"/>
+</clipPath>
+<clipPath id="p8b541fb2f1">
+<rect x="620.567083" y="49.346875" width="240.666689" height="103.7"/>
+</clipPath>
+</defs>
+</svg>
+
+<p class="caption">Share of 120 paired requests per state served by the exact optimum, 10 states per cell; square: no hop limit.</p>
+</div>
+<p>At H = 10, the OSCARS default, the limit costs at most 0.6 points. At H = 6 on ESnet under heavy load it costs 11 points: 52.5% served against 63.8%. The cost grows with the network’s diameter and its load.</p>
+
+<div class="terms"><b>Terms</b> <b>H</b> hop limit, the most links a path may use · <b>points</b> percentage points of requests served</div></section>
+</div>
+<div class="slide" data-anim="a4"><section><h2>The cost of the hop limit, in points served</h2><svg class="anim" viewBox="0 0 1664 640" width="1664" height="640"></svg><div class="terms"><b>Terms</b> <b>H</b> hop limit, the most links a path may use · <b>points</b> percentage points of requests served</div></section></div>
+<div class="slide"><section id="baselines">
+<h2>Practice-style shortcuts break the limit or serve fewer requests</h2>
+<div class="row">
+<div class="col" style="flex:0 0 1040px;">
+<svg width="1040" viewBox="0 0 584.170522 273.905313" role="img" aria-label="Share of baseline outputs longer than H, for H from 4 to 10. B1 exceeds H in up to 67 percent of outputs at H equal to 4; B1 plus CSPF lowers this but stays above zero on GÉANT and ESnet until H equal to 10." xmlns="http://www.w3.org/2000/svg" version="1.1">
+<defs>
+<style type="text/css">*{stroke-linejoin: round; stroke-linecap: butt}</style>
+</defs>
+<g id="figure_1">
+<g id="patch_1">
+<path d="M 0 273.905313 
+L 584.170522 273.905313 
+L 584.170522 0 
+L 0 0 
+z
+" style="fill: #ffffff"/>
+</g>
+<g id="axes_1">
+<g id="patch_2">
+<path d="M 62.986875 204.745313 
+L 178.69527 204.745313 
+L 178.69527 65.045313 
+L 62.986875 65.045313 
+z
+" style="fill: #ffffff"/>
+</g>
+<g id="matplotlib.axis_1">
+<g id="xtick_1">
+<g id="line2d_1">
+<defs>
+<path id="m2e8fa93821" d="M 0 0 
+L 0 3.5 
+" style="stroke: #000000; stroke-width: 0.8"/>
+</defs>
+<g>
+<use xlink:href="#m2e8fa93821" x="66.574732" y="204.745313" style="stroke: #000000; stroke-width: 0.8"/>
+</g>
+</g>
+<g id="text_1">
+<text style="font-size: 14px; font-family: 'OpenDyslexic', 'DejaVu Sans'; text-anchor: middle" x="66.574732" y="229.945313" transform="rotate(-0 66.574732 229.945313)">4</text>
+</g>
+</g>
+<g id="xtick_2">
+<g id="line2d_2">
+<g>
+<use xlink:href="#m2e8fa93821" x="84.514018" y="204.745313" style="stroke: #000000; stroke-width: 0.8"/>
+</g>
+</g>
+<g id="text_2">
+<text style="font-size: 14px; font-family: 'OpenDyslexic', 'DejaVu Sans'; text-anchor: middle" x="84.514018" y="229.945313" transform="rotate(-0 84.514018 229.945313)">6</text>
+</g>
+</g>
+<g id="xtick_3">
+<g id="line2d_3">
+<g>
+<use xlink:href="#m2e8fa93821" x="102.453304" y="204.745313" style="stroke: #000000; stroke-width: 0.8"/>
+</g>
+</g>
+<g id="text_3">
+<text style="font-size: 14px; font-family: 'OpenDyslexic', 'DejaVu Sans'; text-anchor: middle" x="102.453304" y="229.945313" transform="rotate(-0 102.453304 229.945313)">8</text>
+</g>
+</g>
+<g id="xtick_4">
+<g id="line2d_4">
+<g>
+<use xlink:href="#m2e8fa93821" x="120.392591" y="204.745313" style="stroke: #000000; stroke-width: 0.8"/>
+</g>
+</g>
+<g id="text_4">
+<text style="font-size: 14px; font-family: 'OpenDyslexic', 'DejaVu Sans'; text-anchor: middle" x="120.392591" y="229.945313" transform="rotate(-0 120.392591 229.945313)">10</text>
+</g>
+</g>
+<g id="text_5">
+<text style="font-size: 14px; font-family: 'OpenDyslexic', 'DejaVu Sans'; text-anchor: middle" x="120.841073" y="259.425313" transform="rotate(-0 120.841073 259.425313)">hop limit H</text>
+</g>
+</g>
+<g id="matplotlib.axis_2">
+<g id="ytick_1">
+<g id="line2d_5">
+<defs>
+<path id="mb00af86ee8" d="M 0 0 
+L -3.5 0 
+" style="stroke: #000000; stroke-width: 0.8"/>
+</defs>
+<g>
+<use xlink:href="#mb00af86ee8" x="62.986875" y="204.745313" style="stroke: #000000; stroke-width: 0.8"/>
+</g>
+</g>
+<g id="text_6">
+<text style="font-size: 14px; font-family: 'OpenDyslexic', 'DejaVu Sans'; text-anchor: end" x="55.986875" y="213.845313" transform="rotate(-0 55.986875 213.845313)">0</text>
+</g>
+</g>
+<g id="ytick_2">
+<g id="line2d_6">
+<g>
+<use xlink:href="#mb00af86ee8" x="62.986875" y="164.831027" style="stroke: #000000; stroke-width: 0.8"/>
+</g>
+</g>
+<g id="text_7">
+<text style="font-size: 14px; font-family: 'OpenDyslexic', 'DejaVu Sans'; text-anchor: end" x="55.986875" y="173.931027" transform="rotate(-0 55.986875 173.931027)">20</text>
+</g>
+</g>
+<g id="ytick_3">
+<g id="line2d_7">
+<g>
+<use xlink:href="#mb00af86ee8" x="62.986875" y="124.916741" style="stroke: #000000; stroke-width: 0.8"/>
+</g>
+</g>
+<g id="text_8">
+<text style="font-size: 14px; font-family: 'OpenDyslexic', 'DejaVu Sans'; text-anchor: end" x="55.986875" y="134.016741" transform="rotate(-0 55.986875 134.016741)">40</text>
+</g>
+</g>
+<g id="ytick_4">
+<g id="line2d_8">
+<g>
+<use xlink:href="#mb00af86ee8" x="62.986875" y="85.002455" style="stroke: #000000; stroke-width: 0.8"/>
+</g>
+</g>
+<g id="text_9">
+<text style="font-size: 14px; font-family: 'OpenDyslexic', 'DejaVu Sans'; text-anchor: end" x="55.986875" y="94.102455" transform="rotate(-0 55.986875 94.102455)">60</text>
+</g>
+</g>
+<g id="text_10">
+<text style="font-size: 14px; font-family: 'OpenDyslexic', 'DejaVu Sans'; text-anchor: middle" x="25.4" y="134.895313" transform="rotate(-90 25.4 134.895313)">outputs longer than H (%)</text>
+</g>
+</g>
+<g id="line2d_9">
+<path d="M 66.574732 163.64984 
+L 84.514018 193.917763 
+L 102.453304 204.00707 
+L 120.392591 204.745313 
+" clip-path="url(#p8a49960891)" style="fill: none; stroke-dasharray: 7,4.2; stroke-dashoffset: 0; stroke: #000000; stroke-width: 1.4"/>
+</g>
+<g id="line2d_10">
+<path d="M 66.574732 176.692115 
+L 84.514018 199.577618 
+L 102.453304 204.745313 
+L 120.392591 204.745313 
+" clip-path="url(#p8a49960891)" style="fill: none; stroke: #000000; stroke-width: 2.6; stroke-linecap: square"/>
+</g>
+<g id="patch_3">
+<path d="M 62.986875 204.745313 
+L 62.986875 65.045313 
+" style="fill: none; stroke: #000000; stroke-linejoin: miter; stroke-linecap: square"/>
+</g>
+<g id="patch_4">
+<path d="M 62.986875 204.745313 
+L 178.69527 204.745313 
+" style="fill: none; stroke: #000000; stroke-linejoin: miter; stroke-linecap: square"/>
+</g>
+<g id="text_11">
+<text style="font-size: 13px; font-family: 'OpenDyslexic', 'DejaVu Sans'; text-anchor: start" x="125.774376" y="209.815313" transform="rotate(-0 125.774376 209.815313)">B1 + CSPF</text>
+</g>
+<g id="patch_5">
+<path d="M 123.956715 200.612342 
+Q 122.828133 201.921049 121.699552 203.229756 
+" style="fill: none; stroke: #000000; stroke-width: 0.5; stroke-linecap: round"/>
+</g>
+<g id="text_12">
+<text style="font-size: 13px; font-family: 'OpenDyslexic', 'DejaVu Sans'; text-anchor: start" x="125.774376" y="191.853884" transform="rotate(-0 125.774376 191.853884)">B1</text>
+</g>
+<g id="text_13">
+<text style="font-size: 15px; font-family: 'OpenDyslexic', 'DejaVu Sans'; text-anchor: start" x="62.986875" y="57.245313" transform="rotate(-0 62.986875 57.245313)">Abilene</text>
+</g>
+</g>
+<g id="axes_2">
+<g id="patch_6">
+<path d="M 237.273542 204.745313 
+L 352.981937 204.745313 
+L 352.981937 65.045313 
+L 237.273542 65.045313 
+z
+" style="fill: #ffffff"/>
+</g>
+<g id="matplotlib.axis_3">
+<g id="xtick_5">
+<g id="line2d_11">
+<g>
+<use xlink:href="#m2e8fa93821" x="240.861399" y="204.745313" style="stroke: #000000; stroke-width: 0.8"/>
+</g>
+</g>
+<g id="text_14">
+<text style="font-size: 14px; font-family: 'OpenDyslexic', 'DejaVu Sans'; text-anchor: middle" x="240.861399" y="229.945313" transform="rotate(-0 240.861399 229.945313)">4</text>
+</g>
+</g>
+<g id="xtick_6">
+<g id="line2d_12">
+<g>
+<use xlink:href="#m2e8fa93821" x="258.800685" y="204.745313" style="stroke: #000000; stroke-width: 0.8"/>
+</g>
+</g>
+<g id="text_15">
+<text style="font-size: 14px; font-family: 'OpenDyslexic', 'DejaVu Sans'; text-anchor: middle" x="258.800685" y="229.945313" transform="rotate(-0 258.800685 229.945313)">6</text>
+</g>
+</g>
+<g id="xtick_7">
+<g id="line2d_13">
+<g>
+<use xlink:href="#m2e8fa93821" x="276.739971" y="204.745313" style="stroke: #000000; stroke-width: 0.8"/>
+</g>
+</g>
+<g id="text_16">
+<text style="font-size: 14px; font-family: 'OpenDyslexic', 'DejaVu Sans'; text-anchor: middle" x="276.739971" y="229.945313" transform="rotate(-0 276.739971 229.945313)">8</text>
+</g>
+</g>
+<g id="xtick_8">
+<g id="line2d_14">
+<g>
+<use xlink:href="#m2e8fa93821" x="294.679257" y="204.745313" style="stroke: #000000; stroke-width: 0.8"/>
+</g>
+</g>
+<g id="text_17">
+<text style="font-size: 14px; font-family: 'OpenDyslexic', 'DejaVu Sans'; text-anchor: middle" x="294.679257" y="229.945313" transform="rotate(-0 294.679257 229.945313)">10</text>
+</g>
+</g>
+<g id="text_18">
+<text style="font-size: 14px; font-family: 'OpenDyslexic', 'DejaVu Sans'; text-anchor: middle" x="295.127739" y="259.425313" transform="rotate(-0 295.127739 259.425313)">hop limit H</text>
+</g>
+</g>
+<g id="matplotlib.axis_4">
+<g id="ytick_5">
+<g id="line2d_15">
+<g>
+<use xlink:href="#mb00af86ee8" x="237.273542" y="204.745313" style="stroke: #000000; stroke-width: 0.8"/>
+</g>
+</g>
+</g>
+<g id="ytick_6">
+<g id="line2d_16">
+<g>
+<use xlink:href="#mb00af86ee8" x="237.273542" y="164.831027" style="stroke: #000000; stroke-width: 0.8"/>
+</g>
+</g>
+</g>
+<g id="ytick_7">
+<g id="line2d_17">
+<g>
+<use xlink:href="#mb00af86ee8" x="237.273542" y="124.916741" style="stroke: #000000; stroke-width: 0.8"/>
+</g>
+</g>
+</g>
+<g id="ytick_8">
+<g id="line2d_18">
+<g>
+<use xlink:href="#mb00af86ee8" x="237.273542" y="85.002455" style="stroke: #000000; stroke-width: 0.8"/>
+</g>
+</g>
+</g>
+</g>
+<g id="line2d_19">
+<path d="M 240.861399 82.979509 
+L 258.800685 132.969623 
+L 276.739971 169.538267 
+L 294.679257 188.989673 
+" clip-path="url(#pc20429ba45)" style="fill: none; stroke-dasharray: 7,4.2; stroke-dashoffset: 0; stroke: #000000; stroke-width: 1.4"/>
+</g>
+<g id="line2d_20">
+<path d="M 240.861399 118.381069 
+L 258.800685 170.510837 
+L 276.739971 193.074469 
+L 294.679257 199.493433 
+" clip-path="url(#pc20429ba45)" style="fill: none; stroke: #000000; stroke-width: 2.6; stroke-linecap: square"/>
+</g>
+<g id="patch_7">
+<path d="M 237.273542 204.745313 
+L 237.273542 65.045313 
+" style="fill: none; stroke: #000000; stroke-linejoin: miter; stroke-linecap: square"/>
+</g>
+<g id="patch_8">
+<path d="M 237.273542 204.745313 
+L 352.981937 204.745313 
+" style="fill: none; stroke: #000000; stroke-linejoin: miter; stroke-linecap: square"/>
+</g>
+<g id="text_19">
+<text style="font-size: 13px; font-family: 'OpenDyslexic', 'DejaVu Sans'; text-anchor: start" x="300.061043" y="204.563433" transform="rotate(-0 300.061043 204.563433)">B1 + CSPF</text>
+</g>
+<g id="patch_9">
+<path d="M 298.063757 187.360129 
+Q 297.272167 187.741258 296.480578 188.122387 
+" style="fill: none; stroke: #000000; stroke-width: 0.5; stroke-linecap: round"/>
+</g>
+<g id="text_20">
+<text style="font-size: 13px; font-family: 'OpenDyslexic', 'DejaVu Sans'; text-anchor: start" x="300.061043" y="186.602004" transform="rotate(-0 300.061043 186.602004)">B1</text>
+</g>
+<g id="text_21">
+<text style="font-size: 15px; font-family: 'OpenDyslexic', 'DejaVu Sans'; text-anchor: start" x="237.273542" y="57.245313" transform="rotate(-0 237.273542 57.245313)">GÉANT 2012</text>
+</g>
+</g>
+<g id="axes_3">
+<g id="patch_10">
+<path d="M 411.560208 204.745313 
+L 527.268604 204.745313 
+L 527.268604 65.045313 
+L 411.560208 65.045313 
+z
+" style="fill: #ffffff"/>
+</g>
+<g id="matplotlib.axis_5">
+<g id="xtick_9">
+<g id="line2d_21">
+<g>
+<use xlink:href="#m2e8fa93821" x="415.148066" y="204.745313" style="stroke: #000000; stroke-width: 0.8"/>
+</g>
+</g>
+<g id="text_22">
+<text style="font-size: 14px; font-family: 'OpenDyslexic', 'DejaVu Sans'; text-anchor: middle" x="415.148066" y="229.945313" transform="rotate(-0 415.148066 229.945313)">4</text>
+</g>
+</g>
+<g id="xtick_10">
+<g id="line2d_22">
+<g>
+<use xlink:href="#m2e8fa93821" x="433.087352" y="204.745313" style="stroke: #000000; stroke-width: 0.8"/>
+</g>
+</g>
+<g id="text_23">
+<text style="font-size: 14px; font-family: 'OpenDyslexic', 'DejaVu Sans'; text-anchor: middle" x="433.087352" y="229.945313" transform="rotate(-0 433.087352 229.945313)">6</text>
+</g>
+</g>
+<g id="xtick_11">
+<g id="line2d_23">
+<g>
+<use xlink:href="#m2e8fa93821" x="451.026638" y="204.745313" style="stroke: #000000; stroke-width: 0.8"/>
+</g>
+</g>
+<g id="text_24">
+<text style="font-size: 14px; font-family: 'OpenDyslexic', 'DejaVu Sans'; text-anchor: middle" x="451.026638" y="229.945313" transform="rotate(-0 451.026638 229.945313)">8</text>
+</g>
+</g>
+<g id="xtick_12">
+<g id="line2d_24">
+<g>
+<use xlink:href="#m2e8fa93821" x="468.965924" y="204.745313" style="stroke: #000000; stroke-width: 0.8"/>
+</g>
+</g>
+<g id="text_25">
+<text style="font-size: 14px; font-family: 'OpenDyslexic', 'DejaVu Sans'; text-anchor: middle" x="468.965924" y="229.945313" transform="rotate(-0 468.965924 229.945313)">10</text>
+</g>
+</g>
+<g id="text_26">
+<text style="font-size: 14px; font-family: 'OpenDyslexic', 'DejaVu Sans'; text-anchor: middle" x="469.414406" y="259.425313" transform="rotate(-0 469.414406 259.425313)">hop limit H</text>
+</g>
+</g>
+<g id="matplotlib.axis_6">
+<g id="ytick_9">
+<g id="line2d_25">
+<g>
+<use xlink:href="#mb00af86ee8" x="411.560208" y="204.745313" style="stroke: #000000; stroke-width: 0.8"/>
+</g>
+</g>
+</g>
+<g id="ytick_10">
+<g id="line2d_26">
+<g>
+<use xlink:href="#mb00af86ee8" x="411.560208" y="164.831027" style="stroke: #000000; stroke-width: 0.8"/>
+</g>
+</g>
+</g>
+<g id="ytick_11">
+<g id="line2d_27">
+<g>
+<use xlink:href="#mb00af86ee8" x="411.560208" y="124.916741" style="stroke: #000000; stroke-width: 0.8"/>
+</g>
+</g>
+</g>
+<g id="ytick_12">
+<g id="line2d_28">
+<g>
+<use xlink:href="#mb00af86ee8" x="411.560208" y="85.002455" style="stroke: #000000; stroke-width: 0.8"/>
+</g>
+</g>
+</g>
+</g>
+<g id="line2d_29">
+<path d="M 415.148066 70.852947 
+L 433.087352 125.127928 
+L 451.026638 167.998827 
+L 468.965924 188.483937 
+" clip-path="url(#pbd76027564)" style="fill: none; stroke-dasharray: 7,4.2; stroke-dashoffset: 0; stroke: #000000; stroke-width: 1.4"/>
+</g>
+<g id="line2d_30">
+<path d="M 415.148066 86.691949 
+L 433.087352 153.004572 
+L 451.026638 188.695124 
+L 468.965924 199.254458 
+" clip-path="url(#pbd76027564)" style="fill: none; stroke: #000000; stroke-width: 2.6; stroke-linecap: square"/>
+</g>
+<g id="patch_11">
+<path d="M 411.560208 204.745313 
+L 411.560208 65.045313 
+" style="fill: none; stroke: #000000; stroke-linejoin: miter; stroke-linecap: square"/>
+</g>
+<g id="patch_12">
+<path d="M 411.560208 204.745313 
+L 527.268604 204.745313 
+" style="fill: none; stroke: #000000; stroke-linejoin: miter; stroke-linecap: square"/>
+</g>
+<g id="text_27">
+<text style="font-size: 13px; font-family: 'OpenDyslexic', 'DejaVu Sans'; text-anchor: start" x="474.34771" y="204.324458" transform="rotate(-0 474.34771 204.324458)">B1 + CSPF</text>
+</g>
+<g id="patch_13">
+<path d="M 472.350424 186.912682 
+Q 471.565444 187.277108 470.780465 187.641535 
+" style="fill: none; stroke: #000000; stroke-width: 0.5; stroke-linecap: round"/>
+</g>
+<g id="text_28">
+<text style="font-size: 13px; font-family: 'OpenDyslexic', 'DejaVu Sans'; text-anchor: start" x="474.34771" y="186.36303" transform="rotate(-0 474.34771 186.36303)">B1</text>
+</g>
+<g id="text_29">
+<text style="font-size: 15px; font-family: 'OpenDyslexic', 'DejaVu Sans'; text-anchor: start" x="411.560208" y="57.245313" transform="rotate(-0 411.560208 57.245313)">ESnet</text>
+</g>
+</g>
+</g>
+<defs>
+<clipPath id="p8a49960891">
+<rect x="62.986875" y="65.045313" width="115.708395" height="139.7"/>
+</clipPath>
+<clipPath id="pc20429ba45">
+<rect x="237.273542" y="65.045313" width="115.708395" height="139.7"/>
+</clipPath>
+<clipPath id="pbd76027564">
+<rect x="411.560208" y="65.045313" width="115.708395" height="139.7"/>
+</clipPath>
+</defs>
+</svg>
+
+<p class="caption">Outputs longer than H, pooled over load.</p>
+</div>
+<div class="col">
+<div class="box"><p class="small">At H = 6, B1 breaks the limit on <b>40%</b> of ESnet outputs; re-routing its schedule with CSPF still leaves <b>26%</b>. Every one of them needs a later finish or a reject.</p></div>
+<div class="box"><p class="small">CSPF at a fixed top rate respects H but serves up to <b>27.5 points</b> fewer: 49.0% against 76.5% on GÉANT at H = 10, heavy load.</p></div>
+</div>
+</div>
+
+<div class="terms"><b>Terms</b> <b>H</b> hop limit, the most links a path may use · <b>B1</b> Balman et al.’s widest-path search as published · <b>B1+CSPF</b> B1’s schedule with its path repaired by CSPF · <b>CSPF</b> constrained shortest path first: prune links lacking the rate, then fewest-hop search · <b>points</b> percentage points of requests served</div></section>
+</div>
+<div class="slide" data-anim="a5"><section><h2>A path longer than H is rejected</h2><svg class="anim" viewBox="0 0 1664 640" width="1664" height="640"></svg><div class="terms"><b>Terms</b> <b>H</b> hop limit, the most links a path may use · <b>B1</b> Balman et al.’s widest-path search as published · <b>B1+CSPF</b> B1’s schedule with its path repaired by CSPF</div></section></div>
+<div class="slide"><section id="longrun">
+<h2>Over 150 hours, the exact methods keep their lead where the limit binds</h2>
+<div class="fig">
+<svg width="1664" viewBox="0 0 892.613052 226.874531" role="img" aria-label="Requests accepted against offered load 0.5, 1 and 2 under committed arrivals, at H equal to 6, for Route B, EARLIEST-H, B1 plus CSPF and fixed-rate CSPF on the three topologies." xmlns="http://www.w3.org/2000/svg" version="1.1">
+<defs>
+<style type="text/css">*{stroke-linejoin: round; stroke-linecap: butt}</style>
+</defs>
+<g id="figure_1">
+<g id="patch_1">
+<path d="M 0 226.874531 
+L 892.613052 226.874531 
+L 892.613052 -0 
+L 0 -0 
+z
+" style="fill: #ffffff"/>
+</g>
+<g id="axes_1">
+<g id="patch_2">
+<path d="M 70.39375 157.714531 
+L 255.046074 157.714531 
+L 255.046074 61.214531 
+L 70.39375 61.214531 
+z
+" style="fill: #ffffff"/>
+</g>
+<g id="matplotlib.axis_1">
+<g id="xtick_1">
+<g id="line2d_1">
+<defs>
+<path id="m4b25a99a0f" d="M 0 0 
+L 0 3.5 
+" style="stroke: #000000; stroke-width: 0.8"/>
+</defs>
+<g>
+<use xlink:href="#m4b25a99a0f" x="82.146653" y="157.714531" style="stroke: #000000; stroke-width: 0.8"/>
+</g>
+</g>
+<g id="text_1">
+<text style="font-size: 14px; font-family: 'OpenDyslexic', 'DejaVu Sans'; text-anchor: middle" x="82.146653" y="182.914531" transform="rotate(-0 82.146653 182.914531)">0.5</text>
+</g>
+</g>
+<g id="xtick_2">
+<g id="line2d_2">
+<g>
+<use xlink:href="#m4b25a99a0f" x="128.870673" y="157.714531" style="stroke: #000000; stroke-width: 0.8"/>
+</g>
+</g>
+<g id="text_2">
+<text style="font-size: 14px; font-family: 'OpenDyslexic', 'DejaVu Sans'; text-anchor: middle" x="128.870673" y="182.914531" transform="rotate(-0 128.870673 182.914531)">1</text>
+</g>
+</g>
+<g id="xtick_3">
+<g id="line2d_3">
+<g>
+<use xlink:href="#m4b25a99a0f" x="175.594694" y="157.714531" style="stroke: #000000; stroke-width: 0.8"/>
+</g>
+</g>
+<g id="text_3">
+<text style="font-size: 14px; font-family: 'OpenDyslexic', 'DejaVu Sans'; text-anchor: middle" x="175.594694" y="182.914531" transform="rotate(-0 175.594694 182.914531)">2</text>
+</g>
+</g>
+<g id="text_4">
+<text style="font-size: 14px; font-family: 'OpenDyslexic', 'DejaVu Sans'; text-anchor: middle" x="162.719912" y="212.394531" transform="rotate(-0 162.719912 212.394531)">offered load ρ</text>
+</g>
+</g>
+<g id="matplotlib.axis_2">
+<g id="ytick_1">
+<g id="line2d_4">
+<defs>
+<path id="m63417297cc" d="M 0 0 
+L -3.5 0 
+" style="stroke: #000000; stroke-width: 0.8"/>
+</defs>
+<g>
+<use xlink:href="#m63417297cc" x="70.39375" y="157.714531" style="stroke: #000000; stroke-width: 0.8"/>
+</g>
+</g>
+<g id="text_5">
+<text style="font-size: 14px; font-family: 'OpenDyslexic', 'DejaVu Sans'; text-anchor: end" x="63.39375" y="166.814531" transform="rotate(-0 63.39375 166.814531)">40</text>
+</g>
+</g>
+<g id="ytick_2">
+<g id="line2d_5">
+<g>
+<use xlink:href="#m63417297cc" x="70.39375" y="125.547865" style="stroke: #000000; stroke-width: 0.8"/>
+</g>
+</g>
+<g id="text_6">
+<text style="font-size: 14px; font-family: 'OpenDyslexic', 'DejaVu Sans'; text-anchor: end" x="63.39375" y="134.647865" transform="rotate(-0 63.39375 134.647865)">60</text>
+</g>
+</g>
+<g id="ytick_3">
+<g id="line2d_6">
+<g>
+<use xlink:href="#m63417297cc" x="70.39375" y="93.381198" style="stroke: #000000; stroke-width: 0.8"/>
+</g>
+</g>
+<g id="text_7">
+<text style="font-size: 14px; font-family: 'OpenDyslexic', 'DejaVu Sans'; text-anchor: end" x="63.39375" y="102.481198" transform="rotate(-0 63.39375 102.481198)">80</text>
+</g>
+</g>
+<g id="ytick_4">
+<g id="line2d_7">
+<g>
+<use xlink:href="#m63417297cc" x="70.39375" y="61.214531" style="stroke: #000000; stroke-width: 0.8"/>
+</g>
+</g>
+<g id="text_8">
+<text style="font-size: 14px; font-family: 'OpenDyslexic', 'DejaVu Sans'; text-anchor: end" x="63.39375" y="70.314531" transform="rotate(-0 63.39375 70.314531)">100</text>
+</g>
+</g>
+<g id="text_9">
+<text style="font-size: 14px; font-family: 'OpenDyslexic', 'DejaVu Sans'; text-anchor: middle" x="25.4" y="109.464531" transform="rotate(-90 25.4 109.464531)">requests accepted (%)</text>
+</g>
+</g>
+<g id="line2d_8">
+<path d="M 82.146653 80.270613 
+L 128.870673 86.046281 
+L 175.594694 104.141578 
+" clip-path="url(#ped18f92877)" style="fill: none; stroke: #000000; stroke-width: 1.2; stroke-linecap: square"/>
+<defs>
+<path id="m84d19be84b" d="M 0 1.5 
+C 0.397805 1.5 0.77937 1.341951 1.06066 1.06066 
+C 1.341951 0.77937 1.5 0.397805 1.5 0 
+C 1.5 -0.397805 1.341951 -0.77937 1.06066 -1.06066 
+C 0.77937 -1.341951 0.397805 -1.5 0 -1.5 
+C -0.397805 -1.5 -0.77937 -1.341951 -1.06066 -1.06066 
+C -1.341951 -0.77937 -1.5 -0.397805 -1.5 0 
+C -1.5 0.397805 -1.341951 0.77937 -1.06066 1.06066 
+C -0.77937 1.341951 -0.397805 1.5 0 1.5 
+z
+" style="stroke: #000000"/>
+</defs>
+<g clip-path="url(#ped18f92877)">
+<use xlink:href="#m84d19be84b" x="82.146653" y="80.270613" style="stroke: #000000"/>
+<use xlink:href="#m84d19be84b" x="128.870673" y="86.046281" style="stroke: #000000"/>
+<use xlink:href="#m84d19be84b" x="175.594694" y="104.141578" style="stroke: #000000"/>
+</g>
+</g>
+<g id="line2d_9">
+<path d="M 82.146653 80.270613 
+L 128.870673 85.791596 
+L 175.594694 103.950791 
+" clip-path="url(#ped18f92877)" style="fill: none; stroke: #000000; stroke-width: 2.6; stroke-linecap: square"/>
+<g clip-path="url(#ped18f92877)">
+<use xlink:href="#m84d19be84b" x="82.146653" y="80.270613" style="stroke: #000000"/>
+<use xlink:href="#m84d19be84b" x="128.870673" y="85.791596" style="stroke: #000000"/>
+<use xlink:href="#m84d19be84b" x="175.594694" y="103.950791" style="stroke: #000000"/>
+</g>
+</g>
+<g id="line2d_10">
+<path d="M 82.146653 82.811424 
+L 128.870673 90.248577 
+L 175.594694 106.367424 
+" clip-path="url(#ped18f92877)" style="fill: none; stroke-dasharray: 7,4.2; stroke-dashoffset: 0; stroke: #000000; stroke-width: 1.4"/>
+<g clip-path="url(#ped18f92877)">
+<use xlink:href="#m84d19be84b" x="82.146653" y="82.811424" style="stroke: #000000"/>
+<use xlink:href="#m84d19be84b" x="128.870673" y="90.248577" style="stroke: #000000"/>
+<use xlink:href="#m84d19be84b" x="175.594694" y="106.367424" style="stroke: #000000"/>
+</g>
+</g>
+<g id="line2d_11">
+<path d="M 82.146653 83.319587 
+L 128.870673 89.484523 
+L 175.594694 108.402484 
+" clip-path="url(#ped18f92877)" style="fill: none; stroke-dasharray: 1.6,3.2; stroke-dashoffset: 0; stroke: #000000; stroke-width: 1.6"/>
+<g clip-path="url(#ped18f92877)">
+<use xlink:href="#m84d19be84b" x="82.146653" y="83.319587" style="stroke: #000000"/>
+<use xlink:href="#m84d19be84b" x="128.870673" y="89.484523" style="stroke: #000000"/>
+<use xlink:href="#m84d19be84b" x="175.594694" y="108.402484" style="stroke: #000000"/>
+</g>
+</g>
+<g id="patch_3">
+<path d="M 70.39375 157.714531 
+L 70.39375 61.214531 
+" style="fill: none; stroke: #000000; stroke-linejoin: miter; stroke-linecap: square"/>
+</g>
+<g id="patch_4">
+<path d="M 70.39375 157.714531 
+L 255.046074 157.714531 
+" style="fill: none; stroke: #000000; stroke-linejoin: miter; stroke-linecap: square"/>
+</g>
+<g id="text_10">
+<text style="font-size: 13px; font-family: 'OpenDyslexic', 'DejaVu Sans'; text-anchor: start" x="187.884719" y="113.472484" transform="rotate(-0 187.884719 113.472484)">CSPF, fixed rate</text>
+</g>
+<g id="patch_5">
+<path d="M 185.885672 104.35459 
+Q 181.721293 105.16911 177.556914 105.983629 
+" style="fill: none; stroke: #000000; stroke-width: 0.5; stroke-linecap: round"/>
+</g>
+<g id="text_11">
+<text style="font-size: 13px; font-family: 'OpenDyslexic', 'DejaVu Sans'; text-anchor: start" x="187.884719" y="98.997484" transform="rotate(-0 187.884719 98.997484)">B1 + CSPF</text>
+</g>
+<g id="patch_6">
+<path d="M 197.284106 93.28133 
+Q 187.332976 98.264025 177.381846 103.246721 
+" style="fill: none; stroke: #000000; stroke-width: 0.5; stroke-linecap: round"/>
+</g>
+<g id="text_12">
+<text style="font-size: 13px; font-family: 'OpenDyslexic', 'DejaVu Sans'; text-anchor: start" x="187.884719" y="84.522484" transform="rotate(-0 187.884719 84.522484)">Route B</text>
+</g>
+<g id="patch_7">
+<path d="M 221.93896 78.805111 
+Q 199.645116 90.901404 177.351273 102.997698 
+" style="fill: none; stroke: #000000; stroke-width: 0.5; stroke-linecap: round"/>
+</g>
+<g id="text_13">
+<text style="font-size: 13px; font-family: 'OpenDyslexic', 'DejaVu Sans'; text-anchor: start" x="187.884719" y="70.047484" transform="rotate(-0 187.884719 70.047484)">EARLIEST-H</text>
+</g>
+<g id="text_14">
+<text style="font-size: 15px; font-family: 'OpenDyslexic', 'DejaVu Sans'; text-anchor: start" x="70.39375" y="53.414531" transform="rotate(-0 70.39375 53.414531)">Abilene, H = 6</text>
+</g>
+</g>
+<g id="axes_2">
+<g id="patch_8">
+<path d="M 345.480417 157.714531 
+L 530.132741 157.714531 
+L 530.132741 61.214531 
+L 345.480417 61.214531 
+z
+" style="fill: #ffffff"/>
+</g>
+<g id="matplotlib.axis_3">
+<g id="xtick_4">
+<g id="line2d_12">
+<g>
+<use xlink:href="#m4b25a99a0f" x="357.233319" y="157.714531" style="stroke: #000000; stroke-width: 0.8"/>
+</g>
+</g>
+<g id="text_15">
+<text style="font-size: 14px; font-family: 'OpenDyslexic', 'DejaVu Sans'; text-anchor: middle" x="357.233319" y="182.914531" transform="rotate(-0 357.233319 182.914531)">0.5</text>
+</g>
+</g>
+<g id="xtick_5">
+<g id="line2d_13">
+<g>
+<use xlink:href="#m4b25a99a0f" x="403.95734" y="157.714531" style="stroke: #000000; stroke-width: 0.8"/>
+</g>
+</g>
+<g id="text_16">
+<text style="font-size: 14px; font-family: 'OpenDyslexic', 'DejaVu Sans'; text-anchor: middle" x="403.95734" y="182.914531" transform="rotate(-0 403.95734 182.914531)">1</text>
+</g>
+</g>
+<g id="xtick_6">
+<g id="line2d_14">
+<g>
+<use xlink:href="#m4b25a99a0f" x="450.68136" y="157.714531" style="stroke: #000000; stroke-width: 0.8"/>
+</g>
+</g>
+<g id="text_17">
+<text style="font-size: 14px; font-family: 'OpenDyslexic', 'DejaVu Sans'; text-anchor: middle" x="450.68136" y="182.914531" transform="rotate(-0 450.68136 182.914531)">2</text>
+</g>
+</g>
+<g id="text_18">
+<text style="font-size: 14px; font-family: 'OpenDyslexic', 'DejaVu Sans'; text-anchor: middle" x="437.806579" y="212.394531" transform="rotate(-0 437.806579 212.394531)">offered load ρ</text>
+</g>
+</g>
+<g id="matplotlib.axis_4">
+<g id="ytick_5">
+<g id="line2d_15">
+<g>
+<use xlink:href="#m63417297cc" x="345.480417" y="157.714531" style="stroke: #000000; stroke-width: 0.8"/>
+</g>
+</g>
+</g>
+<g id="ytick_6">
+<g id="line2d_16">
+<g>
+<use xlink:href="#m63417297cc" x="345.480417" y="125.547865" style="stroke: #000000; stroke-width: 0.8"/>
+</g>
+</g>
+</g>
+<g id="ytick_7">
+<g id="line2d_17">
+<g>
+<use xlink:href="#m63417297cc" x="345.480417" y="93.381198" style="stroke: #000000; stroke-width: 0.8"/>
+</g>
+</g>
+</g>
+<g id="ytick_8">
+<g id="line2d_18">
+<g>
+<use xlink:href="#m63417297cc" x="345.480417" y="61.214531" style="stroke: #000000; stroke-width: 0.8"/>
+</g>
+</g>
+</g>
+</g>
+<g id="line2d_19">
+<path d="M 357.233319 85.079573 
+L 403.95734 95.051751 
+L 450.68136 109.560456 
+" clip-path="url(#p6f237c9f3e)" style="fill: none; stroke: #000000; stroke-width: 1.2; stroke-linecap: square"/>
+<g clip-path="url(#p6f237c9f3e)">
+<use xlink:href="#m84d19be84b" x="357.233319" y="85.079573" style="stroke: #000000"/>
+<use xlink:href="#m84d19be84b" x="403.95734" y="95.051751" style="stroke: #000000"/>
+<use xlink:href="#m84d19be84b" x="450.68136" y="109.560456" style="stroke: #000000"/>
+</g>
+</g>
+<g id="line2d_20">
+<path d="M 357.233319 85.079573 
+L 403.95734 95.563145 
+L 450.68136 110.114686 
+" clip-path="url(#p6f237c9f3e)" style="fill: none; stroke: #000000; stroke-width: 2.6; stroke-linecap: square"/>
+<g clip-path="url(#p6f237c9f3e)">
+<use xlink:href="#m84d19be84b" x="357.233319" y="85.079573" style="stroke: #000000"/>
+<use xlink:href="#m84d19be84b" x="403.95734" y="95.563145" style="stroke: #000000"/>
+<use xlink:href="#m84d19be84b" x="450.68136" y="110.114686" style="stroke: #000000"/>
+</g>
+</g>
+<g id="line2d_21">
+<path d="M 357.233319 102.552192 
+L 403.95734 118.490631 
+L 450.68136 132.326526 
+" clip-path="url(#p6f237c9f3e)" style="fill: none; stroke-dasharray: 7,4.2; stroke-dashoffset: 0; stroke: #000000; stroke-width: 1.4"/>
+<g clip-path="url(#p6f237c9f3e)">
+<use xlink:href="#m84d19be84b" x="357.233319" y="102.552192" style="stroke: #000000"/>
+<use xlink:href="#m84d19be84b" x="403.95734" y="118.490631" style="stroke: #000000"/>
+<use xlink:href="#m84d19be84b" x="450.68136" y="132.326526" style="stroke: #000000"/>
+</g>
+</g>
+<g id="line2d_22">
+<path d="M 357.233319 87.21038 
+L 403.95734 98.887204 
+L 450.68136 115.379873 
+" clip-path="url(#p6f237c9f3e)" style="fill: none; stroke-dasharray: 1.6,3.2; stroke-dashoffset: 0; stroke: #000000; stroke-width: 1.6"/>
+<g clip-path="url(#p6f237c9f3e)">
+<use xlink:href="#m84d19be84b" x="357.233319" y="87.21038" style="stroke: #000000"/>
+<use xlink:href="#m84d19be84b" x="403.95734" y="98.887204" style="stroke: #000000"/>
+<use xlink:href="#m84d19be84b" x="450.68136" y="115.379873" style="stroke: #000000"/>
+</g>
+</g>
+<g id="patch_9">
+<path d="M 345.480417 157.714531 
+L 345.480417 61.214531 
+" style="fill: none; stroke: #000000; stroke-linejoin: miter; stroke-linecap: square"/>
+</g>
+<g id="patch_10">
+<path d="M 345.480417 157.714531 
+L 530.132741 157.714531 
+" style="fill: none; stroke: #000000; stroke-linejoin: miter; stroke-linecap: square"/>
+</g>
+<g id="text_19">
+<text style="font-size: 13px; font-family: 'OpenDyslexic', 'DejaVu Sans'; text-anchor: start" x="462.971385" y="137.396526" transform="rotate(-0 462.971385 137.396526)">B1 + CSPF</text>
+</g>
+<g id="text_20">
+<text style="font-size: 13px; font-family: 'OpenDyslexic', 'DejaVu Sans'; text-anchor: start" x="462.971385" y="120.449873" transform="rotate(-0 462.971385 120.449873)">CSPF, fixed rate</text>
+</g>
+<g id="patch_11">
+<path d="M 460.970831 108.795385 
+Q 456.81711 109.327969 452.66339 109.860553 
+" style="fill: none; stroke: #000000; stroke-width: 0.5; stroke-linecap: round"/>
+</g>
+<g id="text_21">
+<text style="font-size: 13px; font-family: 'OpenDyslexic', 'DejaVu Sans'; text-anchor: start" x="462.971385" y="105.974873" transform="rotate(-0 462.971385 105.974873)">EARLIEST-H</text>
+</g>
+<g id="patch_12">
+<path d="M 470.504887 100.261069 
+Q 461.499363 104.485638 452.493839 108.710207 
+" style="fill: none; stroke: #000000; stroke-width: 0.5; stroke-linecap: round"/>
+</g>
+<g id="text_22">
+<text style="font-size: 13px; font-family: 'OpenDyslexic', 'DejaVu Sans'; text-anchor: start" x="462.971385" y="91.499873" transform="rotate(-0 462.971385 91.499873)">Route B</text>
+</g>
+<g id="text_23">
+<text style="font-size: 15px; font-family: 'OpenDyslexic', 'DejaVu Sans'; text-anchor: start" x="345.480417" y="53.414531" transform="rotate(-0 345.480417 53.414531)">GÉANT 2012, H = 6</text>
+</g>
+</g>
+<g id="axes_3">
+<g id="patch_13">
+<path d="M 620.567083 157.714531 
+L 805.219407 157.714531 
+L 805.219407 61.214531 
+L 620.567083 61.214531 
+z
+" style="fill: #ffffff"/>
+</g>
+<g id="matplotlib.axis_5">
+<g id="xtick_7">
+<g id="line2d_23">
+<g>
+<use xlink:href="#m4b25a99a0f" x="632.319986" y="157.714531" style="stroke: #000000; stroke-width: 0.8"/>
+</g>
+</g>
+<g id="text_24">
+<text style="font-size: 14px; font-family: 'OpenDyslexic', 'DejaVu Sans'; text-anchor: middle" x="632.319986" y="182.914531" transform="rotate(-0 632.319986 182.914531)">0.5</text>
+</g>
+</g>
+<g id="xtick_8">
+<g id="line2d_24">
+<g>
+<use xlink:href="#m4b25a99a0f" x="679.044006" y="157.714531" style="stroke: #000000; stroke-width: 0.8"/>
+</g>
+</g>
+<g id="text_25">
+<text style="font-size: 14px; font-family: 'OpenDyslexic', 'DejaVu Sans'; text-anchor: middle" x="679.044006" y="182.914531" transform="rotate(-0 679.044006 182.914531)">1</text>
+</g>
+</g>
+<g id="xtick_9">
+<g id="line2d_25">
+<g>
+<use xlink:href="#m4b25a99a0f" x="725.768027" y="157.714531" style="stroke: #000000; stroke-width: 0.8"/>
+</g>
+</g>
+<g id="text_26">
+<text style="font-size: 14px; font-family: 'OpenDyslexic', 'DejaVu Sans'; text-anchor: middle" x="725.768027" y="182.914531" transform="rotate(-0 725.768027 182.914531)">2</text>
+</g>
+</g>
+<g id="text_27">
+<text style="font-size: 14px; font-family: 'OpenDyslexic', 'DejaVu Sans'; text-anchor: middle" x="712.893245" y="212.394531" transform="rotate(-0 712.893245 212.394531)">offered load ρ</text>
+</g>
+</g>
+<g id="matplotlib.axis_6">
+<g id="ytick_9">
+<g id="line2d_26">
+<g>
+<use xlink:href="#m63417297cc" x="620.567083" y="157.714531" style="stroke: #000000; stroke-width: 0.8"/>
+</g>
+</g>
+</g>
+<g id="ytick_10">
+<g id="line2d_27">
+<g>
+<use xlink:href="#m63417297cc" x="620.567083" y="125.547865" style="stroke: #000000; stroke-width: 0.8"/>
+</g>
+</g>
+</g>
+<g id="ytick_11">
+<g id="line2d_28">
+<g>
+<use xlink:href="#m63417297cc" x="620.567083" y="93.381198" style="stroke: #000000; stroke-width: 0.8"/>
+</g>
+</g>
+</g>
+<g id="ytick_12">
+<g id="line2d_29">
+<g>
+<use xlink:href="#m63417297cc" x="620.567083" y="61.214531" style="stroke: #000000; stroke-width: 0.8"/>
+</g>
+</g>
+</g>
+</g>
+<g id="line2d_30">
+<path d="M 632.319986 100.153128 
+L 679.044006 111.033735 
+L 725.768027 127.85038 
+" clip-path="url(#pf3cbd775d1)" style="fill: none; stroke: #000000; stroke-width: 1.2; stroke-linecap: square"/>
+<g clip-path="url(#pf3cbd775d1)">
+<use xlink:href="#m84d19be84b" x="632.319986" y="100.153128" style="stroke: #000000"/>
+<use xlink:href="#m84d19be84b" x="679.044006" y="111.033735" style="stroke: #000000"/>
+<use xlink:href="#m84d19be84b" x="725.768027" y="127.85038" style="stroke: #000000"/>
+</g>
+</g>
+<g id="line2d_31">
+<path d="M 632.319986 100.95931 
+L 679.044006 110.347965 
+L 725.768027 127.769732 
+" clip-path="url(#pf3cbd775d1)" style="fill: none; stroke: #000000; stroke-width: 2.6; stroke-linecap: square"/>
+<g clip-path="url(#pf3cbd775d1)">
+<use xlink:href="#m84d19be84b" x="632.319986" y="100.95931" style="stroke: #000000"/>
+<use xlink:href="#m84d19be84b" x="679.044006" y="110.347965" style="stroke: #000000"/>
+<use xlink:href="#m84d19be84b" x="725.768027" y="127.769732" style="stroke: #000000"/>
+</g>
+</g>
+<g id="line2d_32">
+<path d="M 632.319986 118.372844 
+L 679.044006 130.638701 
+L 725.768027 140.371065 
+" clip-path="url(#pf3cbd775d1)" style="fill: none; stroke-dasharray: 7,4.2; stroke-dashoffset: 0; stroke: #000000; stroke-width: 1.4"/>
+<g clip-path="url(#pf3cbd775d1)">
+<use xlink:href="#m84d19be84b" x="632.319986" y="118.372844" style="stroke: #000000"/>
+<use xlink:href="#m84d19be84b" x="679.044006" y="130.638701" style="stroke: #000000"/>
+<use xlink:href="#m84d19be84b" x="725.768027" y="140.371065" style="stroke: #000000"/>
+</g>
+</g>
+<g id="line2d_33">
+<path d="M 632.319986 103.942184 
+L 679.044006 115.390394 
+L 725.768027 131.378753 
+" clip-path="url(#pf3cbd775d1)" style="fill: none; stroke-dasharray: 1.6,3.2; stroke-dashoffset: 0; stroke: #000000; stroke-width: 1.6"/>
+<g clip-path="url(#pf3cbd775d1)">
+<use xlink:href="#m84d19be84b" x="632.319986" y="103.942184" style="stroke: #000000"/>
+<use xlink:href="#m84d19be84b" x="679.044006" y="115.390394" style="stroke: #000000"/>
+<use xlink:href="#m84d19be84b" x="725.768027" y="131.378753" style="stroke: #000000"/>
+</g>
+</g>
+<g id="patch_14">
+<path d="M 620.567083 157.714531 
+L 620.567083 61.214531 
+" style="fill: none; stroke: #000000; stroke-linejoin: miter; stroke-linecap: square"/>
+</g>
+<g id="patch_15">
+<path d="M 620.567083 157.714531 
+L 805.219407 157.714531 
+" style="fill: none; stroke: #000000; stroke-linejoin: miter; stroke-linecap: square"/>
+</g>
+<g id="text_28">
+<text style="font-size: 13px; font-family: 'OpenDyslexic', 'DejaVu Sans'; text-anchor: start" x="738.058052" y="145.441065" transform="rotate(-0 738.058052 145.441065)">B1 + CSPF</text>
+</g>
+<g id="patch_16">
+<path d="M 736.060098 130.722363 
+Q 731.912866 130.986858 727.765634 131.251353 
+" style="fill: none; stroke: #000000; stroke-width: 0.5; stroke-linecap: round"/>
+</g>
+<g id="text_29">
+<text style="font-size: 13px; font-family: 'OpenDyslexic', 'DejaVu Sans'; text-anchor: start" x="738.058052" y="130.966065" transform="rotate(-0 738.058052 130.966065)">CSPF, fixed rate</text>
+</g>
+<g id="patch_17">
+<path d="M 736.057482 124.421924 
+Q 731.861062 125.820175 727.664643 127.218426 
+" style="fill: none; stroke: #000000; stroke-width: 0.5; stroke-linecap: round"/>
+</g>
+<g id="text_30">
+<text style="font-size: 13px; font-family: 'OpenDyslexic', 'DejaVu Sans'; text-anchor: start" x="738.058052" y="116.491065" transform="rotate(-0 738.058052 116.491065)">Route B</text>
+</g>
+<g id="patch_18">
+<path d="M 765.369555 110.775702 
+Q 746.488492 118.878049 727.607429 126.980397 
+" style="fill: none; stroke: #000000; stroke-width: 0.5; stroke-linecap: round"/>
+</g>
+<g id="text_31">
+<text style="font-size: 13px; font-family: 'OpenDyslexic', 'DejaVu Sans'; text-anchor: start" x="738.058052" y="102.016065" transform="rotate(-0 738.058052 102.016065)">EARLIEST-H</text>
+</g>
+<g id="text_32">
+<text style="font-size: 15px; font-family: 'OpenDyslexic', 'DejaVu Sans'; text-anchor: start" x="620.567083" y="53.414531" transform="rotate(-0 620.567083 53.414531)">ESnet, H = 6</text>
+</g>
+</g>
+</g>
+<defs>
+<clipPath id="ped18f92877">
+<rect x="70.39375" y="61.214531" width="184.652324" height="96.5"/>
+</clipPath>
+<clipPath id="p6f237c9f3e">
+<rect x="345.480417" y="61.214531" width="184.652324" height="96.5"/>
+</clipPath>
+<clipPath id="pf3cbd775d1">
+<rect x="620.567083" y="61.214531" width="184.652324" height="96.5"/>
+</clipPath>
+</defs>
+</svg>
+
+<p class="caption">Committed arrivals over 150 h, H = 6, 3 seeds per point. At H = 10 all four are within 3.5 points.</p>
+</div>
+<p>At H = 6 the repaired published search accepts 8 to 14 points fewer on GÉANT and ESnet. Fixed-rate CSPF trails by only 1 to 3.5 points: capacity it leaves unused serves later requests.</p>
+
+<div class="terms"><b>Terms</b> <b>H</b> hop limit, the most links a path may use · <b>B1+CSPF</b> B1’s schedule with its path repaired by CSPF · <b>CSPF</b> constrained shortest path first: prune links lacking the rate, then fewest-hop search · <b>Route B</b> exact rate-first search built from CSPF · <b>EARLIEST-H</b> exact window search using HOP-WIDEST · <b>points</b> percentage points of requests served · <b>ρ</b> offered load</div></section>
+</div>
+<div class="slide" data-anim="a6"><section><h2>Committed arrivals over 150 hours, H = 6</h2><svg class="anim" viewBox="0 0 1664 640" width="1664" height="640"></svg><div class="terms"><b>Terms</b> <b>H</b> hop limit, the most links a path may use · <b>EARLIEST-H</b> exact window search using HOP-WIDEST · <b>Route B</b> exact rate-first search built from CSPF · <b>B1+CSPF</b> B1’s schedule with its path repaired by CSPF · <b>points</b> percentage points of requests served</div></section></div>
+<div class="slide"><section id="runtime">
+<h2>Both are exact; which is faster depends on the number of rates</h2>
+<div class="row">
+<div class="col" style="flex:0 0 840px;">
+<div class="stats">
+<div class="box"><p class="num" style="white-space:nowrap;">290 ms</p><p class="small">EARLIEST-H, median, ESnet, heavy load</p></div>
+<div class="box"><p class="num" style="white-space:nowrap;">8 ms</p><p class="small">Route B, same requests, 5 rates</p></div>
+</div>
+<p class="small">With few distinct free rates, Route B tries each one with CSPF, while EARLIEST-H pays for q² windows. With many rates the order flips: at about 450 rates on ESnet, EARLIEST-H takes 0.92 s and Route B 2.79 s.</p>
+</div>
+<div class="col">
+<svg width="760" viewBox="0 0 471.218306 290.875937" role="img" aria-label="Median time per request against the number of distinct rates R, on GÉANT and ESnet with 1,600 reservations, log scales. Route B's time grows with R; EARLIEST-H's does not, and the two cross near 100 rates on ESnet." xmlns="http://www.w3.org/2000/svg" version="1.1">
+<defs>
+<style type="text/css">*{stroke-linejoin: round; stroke-linecap: butt}</style>
+</defs>
+<g id="figure_1">
+<g id="patch_1">
+<path d="M 0 290.875937 
+L 471.218306 290.875937 
+L 471.218306 0 
+L 0 0 
+z
+" style="fill: #ffffff"/>
+</g>
+<g id="axes_1">
+<g id="patch_2">
+<path d="M 82.271245 215.287969 
+L 172.454067 215.287969 
+L 172.454067 75.587969 
+L 82.271245 75.587969 
+z
+" style="fill: #ffffff"/>
+</g>
+<g id="matplotlib.axis_1">
+<g id="xtick_1">
+<g id="line2d_1">
+<defs>
+<path id="m548eeca854" d="M 0 0 
+L 0 3.5 
+" style="stroke: #000000; stroke-width: 0.8"/>
+</defs>
+<g>
+<use xlink:href="#m548eeca854" x="102.102127" y="215.287969" style="stroke: #000000; stroke-width: 0.8"/>
+</g>
+</g>
+<g id="text_1">
+<!-- $\mathdefault{10^{1}}$ -->
+<g transform="translate(90.272127 240.487969)">
+<text>
+<tspan x="0" y="-0.075813" style="font-size: 14px; font-family: 'OpenDyslexic'">1</tspan>
+<tspan x="8.119965" y="-0.075813" style="font-size: 14px; font-family: 'OpenDyslexic'">0</tspan>
+<tspan x="17.549908" y="-5.857813" style="font-size: 9.8px; font-family: 'OpenDyslexic'">1</tspan>
+</text>
+</g>
+</g>
+</g>
+<g id="xtick_2">
+<g id="line2d_2">
+<g>
+<use xlink:href="#m548eeca854" x="160.619229" y="215.287969" style="stroke: #000000; stroke-width: 0.8"/>
+</g>
+</g>
+<g id="text_2">
+<!-- $\mathdefault{10^{3}}$ -->
+<g transform="translate(148.509229 240.487969)">
+<text>
+<tspan x="0" y="-0.944562" style="font-size: 14px; font-family: 'OpenDyslexic'">1</tspan>
+<tspan x="8.119965" y="-0.944562" style="font-size: 14px; font-family: 'OpenDyslexic'">0</tspan>
+<tspan x="17.549908" y="-6.726562" style="font-size: 9.8px; font-family: 'OpenDyslexic'">3</tspan>
+</text>
+</g>
+</g>
+</g>
+<g id="text_3">
+<text style="font-size: 14px; font-family: 'OpenDyslexic', 'DejaVu Sans'; text-anchor: middle" x="127.362656" y="269.967969" transform="rotate(-0 127.362656 269.967969)">distinct rates R (median)</text>
+</g>
+</g>
+<g id="matplotlib.axis_2">
+<g id="ytick_1">
+<g id="line2d_3">
+<defs>
+<path id="mdf5fceca1c" d="M 0 0 
+L -3.5 0 
+" style="stroke: #000000; stroke-width: 0.8"/>
+</defs>
+<g>
+<use xlink:href="#mdf5fceca1c" x="82.271245" y="177.761505" style="stroke: #000000; stroke-width: 0.8"/>
+</g>
+</g>
+<g id="text_4">
+<!-- $\mathdefault{10^{-1}}$ -->
+<g transform="translate(45.591245 186.861505)">
+<text>
+<tspan x="0" y="-0.075813" style="font-size: 14px; font-family: 'OpenDyslexic'">1</tspan>
+<tspan x="8.119965" y="-0.075813" style="font-size: 14px; font-family: 'OpenDyslexic'">0</tspan>
+<tspan x="17.549908" y="-5.857813" style="font-size: 9.8px; font-family: 'OpenDyslexic'">−</tspan>
+<tspan x="23.488683" y="-5.857813" style="font-size: 9.8px; font-family: 'OpenDyslexic'">1</tspan>
+</text>
+</g>
+</g>
+</g>
+<g id="ytick_2">
+<g id="line2d_4">
+<g>
+<use xlink:href="#mdf5fceca1c" x="82.271245" y="124.073273" style="stroke: #000000; stroke-width: 0.8"/>
+</g>
+</g>
+<g id="text_5">
+<!-- $\mathdefault{10^{0}}$ -->
+<g transform="translate(50.771245 133.173273)">
+<text>
+<tspan x="0" y="-0.944562" style="font-size: 14px; font-family: 'OpenDyslexic'">1</tspan>
+<tspan x="8.119965" y="-0.944562" style="font-size: 14px; font-family: 'OpenDyslexic'">0</tspan>
+<tspan x="17.549908" y="-6.726562" style="font-size: 9.8px; font-family: 'OpenDyslexic'">0</tspan>
+</text>
+</g>
+</g>
+</g>
+<g id="ytick_3">
+<g id="line2d_5">
+<defs>
+<path id="m352cdc6428" d="M 0 0 
+L -2 0 
+" style="stroke: #000000; stroke-width: 0.6"/>
+</defs>
+<g>
+<use xlink:href="#m352cdc6428" x="82.271245" y="215.287969" style="stroke: #000000; stroke-width: 0.6"/>
+</g>
+</g>
+</g>
+<g id="ytick_4">
+<g id="line2d_6">
+<g>
+<use xlink:href="#m352cdc6428" x="82.271245" y="205.83394" style="stroke: #000000; stroke-width: 0.6"/>
+</g>
+</g>
+</g>
+<g id="ytick_5">
+<g id="line2d_7">
+<g>
+<use xlink:href="#m352cdc6428" x="82.271245" y="199.126201" style="stroke: #000000; stroke-width: 0.6"/>
+</g>
+</g>
+</g>
+<g id="ytick_6">
+<g id="line2d_8">
+<g>
+<use xlink:href="#m352cdc6428" x="82.271245" y="193.923273" style="stroke: #000000; stroke-width: 0.6"/>
+</g>
+</g>
+</g>
+<g id="ytick_7">
+<g id="line2d_9">
+<g>
+<use xlink:href="#m352cdc6428" x="82.271245" y="189.672172" style="stroke: #000000; stroke-width: 0.6"/>
+</g>
+</g>
+</g>
+<g id="ytick_8">
+<g id="line2d_10">
+<g>
+<use xlink:href="#m352cdc6428" x="82.271245" y="186.077917" style="stroke: #000000; stroke-width: 0.6"/>
+</g>
+</g>
+</g>
+<g id="ytick_9">
+<g id="line2d_11">
+<g>
+<use xlink:href="#m352cdc6428" x="82.271245" y="182.964432" style="stroke: #000000; stroke-width: 0.6"/>
+</g>
+</g>
+</g>
+<g id="ytick_10">
+<g id="line2d_12">
+<g>
+<use xlink:href="#m352cdc6428" x="82.271245" y="180.218144" style="stroke: #000000; stroke-width: 0.6"/>
+</g>
+</g>
+</g>
+<g id="ytick_11">
+<g id="line2d_13">
+<g>
+<use xlink:href="#m352cdc6428" x="82.271245" y="161.599737" style="stroke: #000000; stroke-width: 0.6"/>
+</g>
+</g>
+</g>
+<g id="ytick_12">
+<g id="line2d_14">
+<g>
+<use xlink:href="#m352cdc6428" x="82.271245" y="152.145709" style="stroke: #000000; stroke-width: 0.6"/>
+</g>
+</g>
+</g>
+<g id="ytick_13">
+<g id="line2d_15">
+<g>
+<use xlink:href="#m352cdc6428" x="82.271245" y="145.437969" style="stroke: #000000; stroke-width: 0.6"/>
+</g>
+</g>
+</g>
+<g id="ytick_14">
+<g id="line2d_16">
+<g>
+<use xlink:href="#m352cdc6428" x="82.271245" y="140.235042" style="stroke: #000000; stroke-width: 0.6"/>
+</g>
+</g>
+</g>
+<g id="ytick_15">
+<g id="line2d_17">
+<g>
+<use xlink:href="#m352cdc6428" x="82.271245" y="135.98394" style="stroke: #000000; stroke-width: 0.6"/>
+</g>
+</g>
+</g>
+<g id="ytick_16">
+<g id="line2d_18">
+<g>
+<use xlink:href="#m352cdc6428" x="82.271245" y="132.389686" style="stroke: #000000; stroke-width: 0.6"/>
+</g>
+</g>
+</g>
+<g id="ytick_17">
+<g id="line2d_19">
+<g>
+<use xlink:href="#m352cdc6428" x="82.271245" y="129.276201" style="stroke: #000000; stroke-width: 0.6"/>
+</g>
+</g>
+</g>
+<g id="ytick_18">
+<g id="line2d_20">
+<g>
+<use xlink:href="#m352cdc6428" x="82.271245" y="126.529912" style="stroke: #000000; stroke-width: 0.6"/>
+</g>
+</g>
+</g>
+<g id="ytick_19">
+<g id="line2d_21">
+<g>
+<use xlink:href="#m352cdc6428" x="82.271245" y="107.911505" style="stroke: #000000; stroke-width: 0.6"/>
+</g>
+</g>
+</g>
+<g id="ytick_20">
+<g id="line2d_22">
+<g>
+<use xlink:href="#m352cdc6428" x="82.271245" y="98.457477" style="stroke: #000000; stroke-width: 0.6"/>
+</g>
+</g>
+</g>
+<g id="ytick_21">
+<g id="line2d_23">
+<g>
+<use xlink:href="#m352cdc6428" x="82.271245" y="91.749737" style="stroke: #000000; stroke-width: 0.6"/>
+</g>
+</g>
+</g>
+<g id="ytick_22">
+<g id="line2d_24">
+<g>
+<use xlink:href="#m352cdc6428" x="82.271245" y="86.54681" style="stroke: #000000; stroke-width: 0.6"/>
+</g>
+</g>
+</g>
+<g id="ytick_23">
+<g id="line2d_25">
+<g>
+<use xlink:href="#m352cdc6428" x="82.271245" y="82.295709" style="stroke: #000000; stroke-width: 0.6"/>
+</g>
+</g>
+</g>
+<g id="ytick_24">
+<g id="line2d_26">
+<g>
+<use xlink:href="#m352cdc6428" x="82.271245" y="78.701454" style="stroke: #000000; stroke-width: 0.6"/>
+</g>
+</g>
+</g>
+<g id="ytick_25">
+<g id="line2d_27">
+<g>
+<use xlink:href="#m352cdc6428" x="82.271245" y="75.587969" style="stroke: #000000; stroke-width: 0.6"/>
+</g>
+</g>
+</g>
+<g id="text_6">
+<text style="font-size: 14px; font-family: 'OpenDyslexic', 'DejaVu Sans'; text-anchor: middle" x="34.311245" y="145.437969" transform="rotate(-90 34.311245 145.437969)">median time per request (s)</text>
+</g>
+</g>
+<g id="line2d_28">
+<path d="M 86.803452 126.867651 
+L 102.102127 156.377279 
+L 131.360678 158.23755 
+L 149.686489 149.039307 
+" clip-path="url(#p814c9b7666)" style="fill: none; stroke: #000000; stroke-width: 2.6; stroke-linecap: square"/>
+<defs>
+<path id="medbf7839cc" d="M 0 1.5 
+C 0.397805 1.5 0.77937 1.341951 1.06066 1.06066 
+C 1.341951 0.77937 1.5 0.397805 1.5 0 
+C 1.5 -0.397805 1.341951 -0.77937 1.06066 -1.06066 
+C 0.77937 -1.341951 0.397805 -1.5 0 -1.5 
+C -0.397805 -1.5 -0.77937 -1.341951 -1.06066 -1.06066 
+C -1.341951 -0.77937 -1.5 -0.397805 -1.5 0 
+C -1.5 0.397805 -1.341951 0.77937 -1.06066 1.06066 
+C -0.77937 1.341951 -0.397805 1.5 0 1.5 
+z
+" style="stroke: #000000"/>
+</defs>
+<g clip-path="url(#p814c9b7666)">
+<use xlink:href="#medbf7839cc" x="86.803452" y="126.867651" style="stroke: #000000"/>
+<use xlink:href="#medbf7839cc" x="102.102127" y="156.377279" style="stroke: #000000"/>
+<use xlink:href="#medbf7839cc" x="131.360678" y="158.23755" style="stroke: #000000"/>
+<use xlink:href="#medbf7839cc" x="149.686489" y="149.039307" style="stroke: #000000"/>
+</g>
+</g>
+<g id="line2d_29">
+<path d="M 86.803452 205.019057 
+L 102.102127 199.439572 
+L 131.360678 163.823086 
+L 149.686489 127.407979 
+" clip-path="url(#p814c9b7666)" style="fill: none; stroke-dasharray: 7,4.2; stroke-dashoffset: 0; stroke: #000000; stroke-width: 1.4"/>
+<g clip-path="url(#p814c9b7666)">
+<use xlink:href="#medbf7839cc" x="86.803452" y="205.019057" style="stroke: #000000"/>
+<use xlink:href="#medbf7839cc" x="102.102127" y="199.439572" style="stroke: #000000"/>
+<use xlink:href="#medbf7839cc" x="131.360678" y="163.823086" style="stroke: #000000"/>
+<use xlink:href="#medbf7839cc" x="149.686489" y="127.407979" style="stroke: #000000"/>
+</g>
+</g>
+<g id="patch_3">
+<path d="M 82.271245 215.287969 
+L 82.271245 75.587969 
+" style="fill: none; stroke: #000000; stroke-linejoin: miter; stroke-linecap: square"/>
+</g>
+<g id="patch_4">
+<path d="M 82.271245 215.287969 
+L 172.454067 215.287969 
+" style="fill: none; stroke: #000000; stroke-linejoin: miter; stroke-linecap: square"/>
+</g>
+<g id="text_7">
+<text style="font-size: 13px; font-family: 'OpenDyslexic', 'DejaVu Sans'; text-anchor: start" x="153.686489" y="161.109307" transform="rotate(-0 153.686489 161.109307)">EARLIEST-H</text>
+</g>
+<g id="text_8">
+<text style="font-size: 13px; font-family: 'OpenDyslexic', 'DejaVu Sans'; text-anchor: start" x="153.686489" y="125.477979" transform="rotate(-0 153.686489 125.477979)">Route B</text>
+</g>
+<g id="text_9">
+<text style="font-size: 15px; font-family: 'OpenDyslexic', 'DejaVu Sans'; text-anchor: start" x="82.271245" y="67.787969" transform="rotate(-0 82.271245 67.787969)">GÉANT 2012, r = 1600</text>
+</g>
+</g>
+<g id="axes_2">
+<g id="patch_5">
+<path d="M 273.286633 215.287969 
+L 363.469455 215.287969 
+L 363.469455 75.587969 
+L 273.286633 75.587969 
+z
+" style="fill: #ffffff"/>
+</g>
+<g id="matplotlib.axis_3">
+<g id="xtick_3">
+<g id="line2d_30">
+<g>
+<use xlink:href="#m548eeca854" x="292.909812" y="215.287969" style="stroke: #000000; stroke-width: 0.8"/>
+</g>
+</g>
+<g id="text_10">
+<!-- $\mathdefault{10^{1}}$ -->
+<g transform="translate(281.079812 240.487969)">
+<text>
+<tspan x="0" y="-0.075813" style="font-size: 14px; font-family: 'OpenDyslexic'">1</tspan>
+<tspan x="8.119965" y="-0.075813" style="font-size: 14px; font-family: 'OpenDyslexic'">0</tspan>
+<tspan x="17.549908" y="-5.857813" style="font-size: 9.8px; font-family: 'OpenDyslexic'">1</tspan>
+</text>
+</g>
+</g>
+</g>
+<g id="xtick_4">
+<g id="line2d_31">
+<g>
+<use xlink:href="#m548eeca854" x="350.814024" y="215.287969" style="stroke: #000000; stroke-width: 0.8"/>
+</g>
+</g>
+<g id="text_11">
+<!-- $\mathdefault{10^{3}}$ -->
+<g transform="translate(338.704024 240.487969)">
+<text>
+<tspan x="0" y="-0.944562" style="font-size: 14px; font-family: 'OpenDyslexic'">1</tspan>
+<tspan x="8.119965" y="-0.944562" style="font-size: 14px; font-family: 'OpenDyslexic'">0</tspan>
+<tspan x="17.549908" y="-6.726562" style="font-size: 9.8px; font-family: 'OpenDyslexic'">3</tspan>
+</text>
+</g>
+</g>
+</g>
+<g id="text_12">
+<text style="font-size: 14px; font-family: 'OpenDyslexic', 'DejaVu Sans'; text-anchor: middle" x="318.378044" y="269.967969" transform="rotate(-0 318.378044 269.967969)">distinct rates R (median)</text>
+</g>
+</g>
+<g id="matplotlib.axis_4">
+<g id="ytick_26">
+<g id="line2d_32">
+<g>
+<use xlink:href="#mdf5fceca1c" x="273.286633" y="177.761505" style="stroke: #000000; stroke-width: 0.8"/>
+</g>
+</g>
+</g>
+<g id="ytick_27">
+<g id="line2d_33">
+<g>
+<use xlink:href="#mdf5fceca1c" x="273.286633" y="124.073273" style="stroke: #000000; stroke-width: 0.8"/>
+</g>
+</g>
+</g>
+<g id="ytick_28">
+<g id="line2d_34">
+<g>
+<use xlink:href="#m352cdc6428" x="273.286633" y="215.287969" style="stroke: #000000; stroke-width: 0.6"/>
+</g>
+</g>
+</g>
+<g id="ytick_29">
+<g id="line2d_35">
+<g>
+<use xlink:href="#m352cdc6428" x="273.286633" y="205.83394" style="stroke: #000000; stroke-width: 0.6"/>
+</g>
+</g>
+</g>
+<g id="ytick_30">
+<g id="line2d_36">
+<g>
+<use xlink:href="#m352cdc6428" x="273.286633" y="199.126201" style="stroke: #000000; stroke-width: 0.6"/>
+</g>
+</g>
+</g>
+<g id="ytick_31">
+<g id="line2d_37">
+<g>
+<use xlink:href="#m352cdc6428" x="273.286633" y="193.923273" style="stroke: #000000; stroke-width: 0.6"/>
+</g>
+</g>
+</g>
+<g id="ytick_32">
+<g id="line2d_38">
+<g>
+<use xlink:href="#m352cdc6428" x="273.286633" y="189.672172" style="stroke: #000000; stroke-width: 0.6"/>
+</g>
+</g>
+</g>
+<g id="ytick_33">
+<g id="line2d_39">
+<g>
+<use xlink:href="#m352cdc6428" x="273.286633" y="186.077917" style="stroke: #000000; stroke-width: 0.6"/>
+</g>
+</g>
+</g>
+<g id="ytick_34">
+<g id="line2d_40">
+<g>
+<use xlink:href="#m352cdc6428" x="273.286633" y="182.964432" style="stroke: #000000; stroke-width: 0.6"/>
+</g>
+</g>
+</g>
+<g id="ytick_35">
+<g id="line2d_41">
+<g>
+<use xlink:href="#m352cdc6428" x="273.286633" y="180.218144" style="stroke: #000000; stroke-width: 0.6"/>
+</g>
+</g>
+</g>
+<g id="ytick_36">
+<g id="line2d_42">
+<g>
+<use xlink:href="#m352cdc6428" x="273.286633" y="161.599737" style="stroke: #000000; stroke-width: 0.6"/>
+</g>
+</g>
+</g>
+<g id="ytick_37">
+<g id="line2d_43">
+<g>
+<use xlink:href="#m352cdc6428" x="273.286633" y="152.145709" style="stroke: #000000; stroke-width: 0.6"/>
+</g>
+</g>
+</g>
+<g id="ytick_38">
+<g id="line2d_44">
+<g>
+<use xlink:href="#m352cdc6428" x="273.286633" y="145.437969" style="stroke: #000000; stroke-width: 0.6"/>
+</g>
+</g>
+</g>
+<g id="ytick_39">
+<g id="line2d_45">
+<g>
+<use xlink:href="#m352cdc6428" x="273.286633" y="140.235042" style="stroke: #000000; stroke-width: 0.6"/>
+</g>
+</g>
+</g>
+<g id="ytick_40">
+<g id="line2d_46">
+<g>
+<use xlink:href="#m352cdc6428" x="273.286633" y="135.98394" style="stroke: #000000; stroke-width: 0.6"/>
+</g>
+</g>
+</g>
+<g id="ytick_41">
+<g id="line2d_47">
+<g>
+<use xlink:href="#m352cdc6428" x="273.286633" y="132.389686" style="stroke: #000000; stroke-width: 0.6"/>
+</g>
+</g>
+</g>
+<g id="ytick_42">
+<g id="line2d_48">
+<g>
+<use xlink:href="#m352cdc6428" x="273.286633" y="129.276201" style="stroke: #000000; stroke-width: 0.6"/>
+</g>
+</g>
+</g>
+<g id="ytick_43">
+<g id="line2d_49">
+<g>
+<use xlink:href="#m352cdc6428" x="273.286633" y="126.529912" style="stroke: #000000; stroke-width: 0.6"/>
+</g>
+</g>
+</g>
+<g id="ytick_44">
+<g id="line2d_50">
+<g>
+<use xlink:href="#m352cdc6428" x="273.286633" y="107.911505" style="stroke: #000000; stroke-width: 0.6"/>
+</g>
+</g>
+</g>
+<g id="ytick_45">
+<g id="line2d_51">
+<g>
+<use xlink:href="#m352cdc6428" x="273.286633" y="98.457477" style="stroke: #000000; stroke-width: 0.6"/>
+</g>
+</g>
+</g>
+<g id="ytick_46">
+<g id="line2d_52">
+<g>
+<use xlink:href="#m352cdc6428" x="273.286633" y="91.749737" style="stroke: #000000; stroke-width: 0.6"/>
+</g>
+</g>
+</g>
+<g id="ytick_47">
+<g id="line2d_53">
+<g>
+<use xlink:href="#m352cdc6428" x="273.286633" y="86.54681" style="stroke: #000000; stroke-width: 0.6"/>
+</g>
+</g>
+</g>
+<g id="ytick_48">
+<g id="line2d_54">
+<g>
+<use xlink:href="#m352cdc6428" x="273.286633" y="82.295709" style="stroke: #000000; stroke-width: 0.6"/>
+</g>
+</g>
+</g>
+<g id="ytick_49">
+<g id="line2d_55">
+<g>
+<use xlink:href="#m352cdc6428" x="273.286633" y="78.701454" style="stroke: #000000; stroke-width: 0.6"/>
+</g>
+</g>
+</g>
+<g id="ytick_50">
+<g id="line2d_56">
+<g>
+<use xlink:href="#m352cdc6428" x="273.286633" y="75.587969" style="stroke: #000000; stroke-width: 0.6"/>
+</g>
+</g>
+</g>
+</g>
+<g id="line2d_57">
+<path d="M 277.771371 110.97512 
+L 292.909812 109.018812 
+L 321.861918 108.958595 
+L 340.940338 125.931329 
+" clip-path="url(#pdfc2952382)" style="fill: none; stroke: #000000; stroke-width: 2.6; stroke-linecap: square"/>
+<g clip-path="url(#pdfc2952382)">
+<use xlink:href="#medbf7839cc" x="277.771371" y="110.97512" style="stroke: #000000"/>
+<use xlink:href="#medbf7839cc" x="292.909812" y="109.018812" style="stroke: #000000"/>
+<use xlink:href="#medbf7839cc" x="321.861918" y="108.958595" style="stroke: #000000"/>
+<use xlink:href="#medbf7839cc" x="340.940338" y="125.931329" style="stroke: #000000"/>
+</g>
+</g>
+<g id="line2d_58">
+<path d="M 277.771371 189.339001 
+L 292.909812 173.598298 
+L 321.861918 131.88393 
+L 340.940338 100.179924 
+" clip-path="url(#pdfc2952382)" style="fill: none; stroke-dasharray: 7,4.2; stroke-dashoffset: 0; stroke: #000000; stroke-width: 1.4"/>
+<g clip-path="url(#pdfc2952382)">
+<use xlink:href="#medbf7839cc" x="277.771371" y="189.339001" style="stroke: #000000"/>
+<use xlink:href="#medbf7839cc" x="292.909812" y="173.598298" style="stroke: #000000"/>
+<use xlink:href="#medbf7839cc" x="321.861918" y="131.88393" style="stroke: #000000"/>
+<use xlink:href="#medbf7839cc" x="340.940338" y="100.179924" style="stroke: #000000"/>
+</g>
+</g>
+<g id="patch_6">
+<path d="M 273.286633 215.287969 
+L 273.286633 75.587969 
+" style="fill: none; stroke: #000000; stroke-linejoin: miter; stroke-linecap: square"/>
+</g>
+<g id="patch_7">
+<path d="M 273.286633 215.287969 
+L 363.469455 215.287969 
+" style="fill: none; stroke: #000000; stroke-linejoin: miter; stroke-linecap: square"/>
+</g>
+<g id="text_13">
+<text style="font-size: 13px; font-family: 'OpenDyslexic', 'DejaVu Sans'; text-anchor: start" x="344.940338" y="138.001329" transform="rotate(-0 344.940338 138.001329)">EARLIEST-H</text>
+</g>
+<g id="text_14">
+<text style="font-size: 13px; font-family: 'OpenDyslexic', 'DejaVu Sans'; text-anchor: start" x="344.940338" y="98.249924" transform="rotate(-0 344.940338 98.249924)">Route B</text>
+</g>
+<g id="text_15">
+<text style="font-size: 15px; font-family: 'OpenDyslexic', 'DejaVu Sans'; text-anchor: start" x="273.286633" y="67.787969" transform="rotate(-0 273.286633 67.787969)">ESnet, r = 1600</text>
+</g>
+</g>
+</g>
+<defs>
+<clipPath id="p814c9b7666">
+<rect x="82.271245" y="75.587969" width="90.182822" height="139.7"/>
+</clipPath>
+<clipPath id="pdfc2952382">
+<rect x="273.286633" y="75.587969" width="90.182822" height="139.7"/>
+</clipPath>
+</defs>
+</svg>
+
+<p class="caption">Background rates drawn from 3, 10, 100 or 1,000 levels.</p>
+</div>
+</div>
+
+<div class="terms"><b>Terms</b> <b>EARLIEST-H</b> exact window search using HOP-WIDEST · <b>Route B</b> exact rate-first search built from CSPF · <b>CSPF</b> constrained shortest path first: prune links lacking the rate, then fewest-hop search · <b>T<sub>0</sub> … T<sub>q</sub></b> step boundaries, times at which some link’s free bandwidth changes; q = number of steps · <b>R</b> number of distinct candidate rates (M<sub>max</sub> plus the free-bandwidth values)</div></section>
+</div>
+<div class="slide" data-anim="a7"><section><h2>Route B’s lead shrinks as rates grow, then reverses</h2><svg class="anim" viewBox="0 0 1664 640" width="1664" height="640"></svg><div class="terms"><b>Terms</b> <b>Route B</b> exact rate-first search built from CSPF · <b>EARLIEST-H</b> exact window search using HOP-WIDEST · <b>R</b> number of distinct candidate rates (M<sub>max</sub> plus the free-bandwidth values)</div></section></div>
+<div class="slide"><section id="limits">
+<h2>Limitations</h2>
+<p>Capacities are uniform at 10 Gb/s and background load is synthetic, so absolute acceptance rates are illustrative; the comparisons between methods are paired and hold for each state. Time is continuous and a reservation keeps one rate and one path; real systems book in slots and may split a transfer. The simulation commits requests in arrival order with no preemption or renegotiation. Running times come from Python on one machine, so ratios matter more than seconds.</p>
+<p>Future work: a multi-objective version that trades finish time against hop count, and a hybrid that runs Route B when the number of distinct rates is small and EARLIEST-H when it is large.</p>
+
+<div class="terms"><b>Terms</b> <b>Route B</b> exact rate-first search built from CSPF · <b>EARLIEST-H</b> exact window search using HOP-WIDEST · <b>R</b> number of distinct candidate rates (M<sub>max</sub> plus the free-bandwidth values) · <b>Gb/s</b> gigabits per second</div></section>
+</div>
+<div class="slide"><section id="conclusion" class="inv">
+<h2 style="border-color:var(--on-invert);">Conclusion</h2>
+<p class="lead">A flexible reservation can respect a hop limit exactly at almost no cost in requests served, if the search is built for the limit.</p>
+<p>EARLIEST-H is proved exact and matched an exhaustive oracle on 12,000 instances. Balman’s search breaks the limit on up to 40% of outputs at H = 6, and repairing its path does not save them. Fixed-rate CSPF is legal but serves up to 27.5 points fewer. Under committed arrivals the exact methods keep a lead of up to 14 points at H = 6. Route B, the exact search built from current practice, is faster when rates are few; EARLIEST-H when they number in the hundreds.</p>
+
+<div class="terms"><b>Terms</b> <b>EARLIEST-H</b> exact window search using HOP-WIDEST · <b>Route B</b> exact rate-first search built from CSPF · <b>CSPF</b> constrained shortest path first: prune links lacking the rate, then fewest-hop search · <b>H</b> hop limit, the most links a path may use · <b>points</b> percentage points of requests served</div></section>
+</div>
+<div class="slide"><section id="references">
+<h2>References and AI use</h2>
+<div class="refs">
+<p>[1] M. Balman, E. Chaniotakis, A. Shoshani, and A. Sim, “A flexible reservation algorithm for advance network provisioning,” in Proc. SC10, New Orleans, LA, USA, Nov. 2010, doi: 10.1109/SC.2010.4.</p>
+<p>[2] D. Awduche, J. Malcolm, J. Agogbua, M. O’Dell, and J. McManus, “Requirements for traffic engineering over MPLS,” IETF RFC 2702, Sep. 1999.</p>
+<p>[3] G. Apostolopoulos, D. Williams, S. Kamat, R. Guérin, A. Orda, and T. Przygienda, “QoS routing mechanisms and OSPF extensions,” IETF RFC 2676, Aug. 1999.</p>
+<p>[4] R. Guérin and A. Orda, “Computing shortest paths for any number of hops,” IEEE/ACM Trans. Netw., vol. 10, no. 5, pp. 613–620, Oct. 2002.</p>
+<p>[5] S. Knight, H. X. Nguyen, N. Falkner, R. Bowden, and M. Roughan, “The Internet Topology Zoo,” IEEE J. Sel. Areas Commun., vol. 29, no. 9, pp. 1765–1775, Oct. 2011.</p>
+</div>
+<p class="small">Individual project. Claude (Anthropic) wrote the Python evaluation harness and these slides from my formulation, design and decisions; every result was checked against an exhaustive oracle and an independent certificate checker, and I can explain and defend each part.</p>
+
+</section>
+</div>
+</div><div id="pg"></div>
+<script>
+const F="font-family=\"OpenDyslexic, DejaVu Sans, Verdana, sans-serif\"";
+const cl=(x)=>Math.max(0,Math.min(1,x)), sg=(t,a,b)=>cl((t-a)/(b-a)), L=(a,b,p)=>a+(b-a)*p;
+const tx=(x,y,s,o={})=>`<text x="${x}" y="${y}" ${F} font-size="${o.fs||28}" text-anchor="${o.a||'start'}" fill="${o.c||'#000'}" ${o.b?'font-weight="700"':''} ${o.op!=null?`opacity="${o.op}"`:''}>${s}</text>`;
+const ln=(x1,y1,x2,y2,w=4,c='#000',ex='')=>`<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${c}" stroke-width="${w}" ${ex}/>`;
+const rc=(x,y,w,h,o='')=>`<rect x="${x}" y="${y}" width="${Math.max(0,w)}" height="${Math.max(0,h)}" ${o}/>`;
+const part=(x1,y1,x2,y2,p,w,c)=>p>0?ln(x1,y1,L(x1,x2,p),L(y1,y2,p),w,c):'';
+const node=(x,y,s,w=4)=>rc(x-40,y-40,80,80,`fill="#fff" stroke="#000" stroke-width="${w}"`)+tx(x,y+10,s,{a:'middle',fs:32});
+const RED='#d00000';
+const A={
+a1:{d:8,f(t){
+ const P={s:[120,470],a:[520,170],b:[960,170],d:[1340,470]};let o='';
+ o+=ln(...P.s,...P.d,4);o+=ln(...P.s,...P.a,2,'#000','stroke-dasharray="14 10"')+ln(...P.a,...P.b,2,'#000','stroke-dasharray="14 10"')+ln(...P.b,...P.d,2,'#000','stroke-dasharray="14 10"');
+ o+=tx(730,520,'10 Gb/s, one link',{a:'middle'})+tx(290,300,'100',{a:'middle'})+tx(740,145,'100',{a:'middle'})+tx(1200,300,'100',{a:'middle'});
+ o+=part(...P.s,...P.d,sg(t,.6,2.2),12,'#000');
+ const c=[sg(t,2.8,3.8),sg(t,3.8,4.8),sg(t,4.8,5.8)];
+ o+=part(...P.s,...P.a,c[0],12,'#000')+part(...P.a,...P.b,c[1],12,'#000')+part(...P.b,...P.d,c[2],12,'#000');
+ for(const k in P)o+=node(...P[k],k);
+ o+=tx(1280,40,'H = 2',{fs:32,b:1});
+ o+=tx(1410,330,'label at d',{fs:24});
+ if(t>2.2&&t<6){o+=tx(1410,370,'10 Gb/s, 1 link ✓',{fs:28,op:sg(t,2.2,2.6)})}
+ if(t>=6){o+=tx(1410,370,'10 Gb/s, 1 link',{fs:28,op:.35})+ln(1405,360,1610,360,3);o+=tx(1410,410,'100 Gb/s, 3 links',{fs:28,b:1,op:sg(t,6,6.4)})}
+ if(t>2.8&&t<6)o+=tx(832,40,'wider chain arrives at d …',{a:'middle',fs:28,op:sg(t,2.8,3.2)});
+ if(t>=6.6){const q=sg(t,6.6,7.1);o+=tx(832,40,'3 links > H = 2: illegal',{a:'middle',fs:30,b:1,op:q});
+  o+=tx(832,620,'The 10 Gb/s label was overwritten: no answer within H remains',{a:'middle',fs:30,b:1,op:sg(t,7.1,7.6)});}
+ return o;}},
+a2:{d:8.5,f(t){
+ const nodes=['s','a','b','d'],V=[['∞','0','0','0'],['∞','100','0','10'],['∞','100','100','10']];
+ const why=[[],['source: W(s) = ∞','W₁(a) = max{ W₀(a), min(W₀(s), x_sa) } = max{0, min(∞,100)} = 100','W₁(b) = max{ W₀(b), min(W₀(a), x_ab) } = max{0, min(0,100)} = 0','W₁(d) = max{ W₀(d), min(W₀(s), x_sd), min(W₀(b), x_bd) } = max{0, 10, 0} = 10'],
+ ['source: W(s) = ∞','W₂(a) = max{ W₁(a), min(W₁(s), x_sa) } = 100','W₂(b) = max{ W₁(b), min(W₁(a), x_ab) } = max{0, min(100,100)} = 100','W₂(d) = max{ W₁(d), min(W₁(s), x_sd), min(W₁(b), x_bd) } = max{10, 10, 0} = 10']];
+ const pred=[[],[null,0,1,0],[null,0,1,0]];
+ let o=tx(0,36,'W<tspan baseline-shift="sub" font-size="20">h</tspan>(v) = max{ W<tspan baseline-shift="sub" font-size="20">h−1</tspan>(v), max over u of min( W<tspan baseline-shift="sub" font-size="20">h−1</tspan>(u), x<tspan baseline-shift="sub" font-size="20">uv</tspan> ) }',{fs:30});
+ o+=tx(1180,36,'H = 2   x: sd 10, sa = ab = bd 100',{fs:24});
+ const X=h=>330+h*300,Y=i=>150+i*92;
+ for(let i=0;i<4;i++)o+=tx(200,Y(i)+12,'v = '+nodes[i],{a:'end'});
+ const cell=(h,i,txt,op,hl)=>rc(X(h)-110,Y(i)-38,220,76,`fill="${hl?'#000':'#fff'}" stroke="#000" stroke-width="3" opacity="${op}"`)+tx(X(h),Y(i)+11,txt,{a:'middle',fs:30,c:hl?'#fff':'#000',op});
+ let cur=null;
+ for(let h=0;h<3;h++){const ht=h==0?0:1+(h-1)*2.9;o+=tx(X(h),100,`W<tspan baseline-shift="sub" font-size="20">${h}</tspan>`,{a:'middle',fs:32,op:sg(t,ht-.3,ht)});
+  for(let i=0;i<4;i++){const st=h==0?.2:ht+i*.7,q=sg(t,st,st+.3);if(q<=0)continue;const act=h>0&&t>=st&&t<st+.7;if(act)cur=[h,i];
+   o+=cell(h,i,V[h][i],q,act);
+   if(act){if(pred[h][i]!=null)o+=ln(X(h-1)+110,Y(pred[h][i]),X(h)-110,Y(i),3,'#000','marker-end="url(#ar)"');o+=ln(X(h-1)+110,Y(i),X(h)-110,Y(i),2,'#000','stroke-dasharray="6 6"');}}}
+ if(cur)o+=tx(0,560,why[cur[0]][cur[1]].replace(/x_(\w\w)/g,'x<tspan baseline-shift="sub" font-size="18">$1</tspan>').replace(/W([₀₁₂])/g,'W$1'),{fs:26});
+ const g=sg(t,6.9,7.4);
+ if(g>0){o+=rc(X(3)-110,Y(0)-38,220,368,`fill="none" stroke="#000" stroke-width="3" stroke-dasharray="12 10" opacity="${g}"`);o+=tx(X(3),100,'W<tspan baseline-shift="sub" font-size="20">3</tspan>',{a:'middle',fs:32,op:g});
+  o+=tx(X(3),Y(1)+10,'never',{a:'middle',op:g})+tx(X(3),Y(2)+10,'built',{a:'middle',op:g});
+  o+=tx(0,610,'Layer 3 would need a third link, so the 100 Gb/s chain never reaches d: W₂(d) = 10, the legal answer.',{fs:26,b:1,op:sg(t,7.4,7.9)});}
+ return '<defs><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0,0L10,5L0,10z"/></marker></defs>'+o;}},
+a3:{d:8.5,f(t){
+ const Tm=[0,2,4,6,8,10,12],fb=[1,3,4,2,4,4],Mx=4,Dv=8,x0=120,sx=118,y0=470,sy=80,X=v=>x0+v*sx,Y=v=>y0-v*sy;
+ const steps=[];let best=null,stop=null;
+ for(let i=0;i<6&&!stop;i++){if(best&&Tm[i]>=best.f){stop=i;break}
+  for(let j=i+1;j<=6;j++){let M=Mx;for(let k=i;k<j;k++)M=Math.min(M,fb[k]);const du=Dv/M,fit=Tm[i]+du<=Tm[j]+1e-9;const s={i,j,M,s:Tm[i],f:Tm[i]+du,fit};
+   if(fit&&(!best||s.f<best.f-1e-9||(Math.abs(s.f-best.f)<1e-9&&s.s>best.s)))s.better=true,best=s;steps.push(s);if(fit)break;}}
+ const t0=.8,dt=.62,k=Math.floor((t-t0)/dt);let o='';
+ o+=ln(X(0),y0,X(12.6),y0,3)+ln(X(0),y0,X(0),Y(4.6),3);
+ o+=tx(X(0)-14,Y(4.6)-14,'free bandwidth',{fs:22})+tx(X(12.6),y0+70,'time',{fs:22,a:'end'});
+ let p='M'+X(0)+','+y0;for(let q=0;q<6;q++)p+=`L${X(Tm[q])},${Y(fb[q])}L${X(Tm[q+1])},${Y(fb[q])}`;p+=`L${X(12)},${y0}`;
+ o+=`<path d="${p}" fill="none" stroke="#000" stroke-width="4"/>`;
+ o+=ln(X(0),Y(Mx),X(12.6),Y(Mx),2,'#000','stroke-dasharray="4 8"')+tx(X(12.6)+8,Y(Mx)+8,'M<tspan baseline-shift="sub" font-size="16">max</tspan>',{fs:24});
+ Tm.forEach((v,q)=>{o+=ln(X(v),y0,X(v),y0+12,3)+tx(X(v),y0+46,`T<tspan baseline-shift="sub" font-size="18">${q}</tspan>`,{a:'middle',fs:28})});
+ let bs=null,msg='Sweep start step T<tspan baseline-shift="sub" font-size="16">i</tspan> and end step T<tspan baseline-shift="sub" font-size="16">j</tspan>; rate M = lowest free bandwidth in the window, capped at M<tspan baseline-shift="sub" font-size="16">max</tspan>';
+ if(k>=0){const n=Math.min(k,steps.length-1),s=steps[n];for(let q=0;q<=n;q++)if(steps[q].better)bs=steps[q];
+  if(k<steps.length){o+=rc(X(Tm[s.i]),Y(4.6),X(Tm[s.j])-X(Tm[s.i]),y0-Y(4.6),'fill="#000" opacity="0.08"');
+   o+=rc(X(s.s),Y(s.M),Math.min(X(s.f),X(12.6))-X(s.s),y0-Y(s.M),`fill="none" stroke="#000" stroke-width="3" stroke-dasharray="${s.fit?'0':'10 8'}"`);
+   msg=`Window [T<tspan baseline-shift="sub" font-size="16">${s.i}</tspan>, T<tspan baseline-shift="sub" font-size="16">${s.j}</tspan>): area D at rate M ${s.fit?(s.better?'fits, and finishes earliest so far: keep':'fits, but finishes later: discard'):'does not fit in the window'}`;}}
+ if(bs){o+=rc(X(bs.s),Y(bs.M),X(bs.f)-X(bs.s),y0-Y(bs.M),'fill="#000" opacity="0.85"');o+=tx(X(bs.f)+10,Y(bs.M)-12,'best: t<tspan baseline-shift="sub" font-size="16">s</tspan> to t<tspan baseline-shift="sub" font-size="16">e</tspan>',{fs:24});}
+ if(t0+steps.length*dt<=t){o+=rc(X(Tm[stop]),Y(4.6),X(12)-X(Tm[stop]),y0-Y(4.6),'fill="#000" opacity="0.05"');o+=tx(X(Tm[stop])+20,Y(4.25),'skipped',{fs:24});
+  msg=`Early stop: T<tspan baseline-shift="sub" font-size="16">${stop}</tspan> ≥ best finish t<tspan baseline-shift="sub" font-size="16">e</tspan>, so no later start can finish earlier`;}
+ o+=tx(0,610,msg,{fs:26,b:1});return o;}},
+a4:{d:7.5,f(t){
+ const B=[['Abilene',0,'H = 6'],['GÉANT',5.5,'H = 6'],['ESnet',11.3,'H = 6'],['all three, at most',0.6,'H = 10']],y0=470,s=34;let o='';
+ o+=ln(80,y0,1600,y0,3)+tx(80,50,'points of requests served lost to the hop limit',{fs:26});
+ B.forEach((b,i)=>{const x=170+i*360+(i==3?80:0),st=.6+i*1.2,q=sg(t,st,st+1.4),v=b[1]*q;
+  o+=rc(x,y0-v*s,200,v*s,'fill="#000"');o+=tx(x+100,y0-v*s-16,(b[1]==0?'0':v.toFixed(1))+(i==3?'':''),{a:'middle',fs:36,b:1,op:sg(t,st,st+.2)});
+  o+=tx(x+100,y0+40,b[0],{a:'middle',fs:26})+tx(x+100,y0+78,b[2],{a:'middle',fs:26,b:1});});
+ o+=ln(1260,90,1260,y0+90,2,'#000','stroke-dasharray="6 8"');
+ o+=tx(832,630,'H = 10, the OSCARS default, costs at most 0.6 points; H = 6 costs up to 11.3 on ESnet.',{a:'middle',fs:28,b:1,op:sg(t,6,6.5)});
+ return o;}},
+a5:{d:8.5,f(t){
+ let o='';const n=9,x=k=>120+k*175,y=120;const k=Math.floor(sg(t,.4,4)*8*1.0001);
+ for(let i=0;i<8;i++){const q=sg(t,.4+i*.45,.4+(i+1)*.45);const red=t>=4.2||i>=6;o+=part(x(i),y,x(i+1),y,q,i<k||q>0?8:2,red&&q>0?RED:'#000');if(q<=0)o+=ln(x(i),y,x(i+1),y,2,'#000','stroke-dasharray="6 8"');}
+ for(let i=0;i<n;i++)o+=rc(x(i)-26,y-26,52,52,`fill="#fff" stroke="${t>=4.2?RED:'#000'}" stroke-width="4"`);
+ o+=tx(x(0),y+10,'s',{a:'middle'})+tx(x(8),y+10,'d',{a:'middle'});
+ o+=ln(x(6),y-50,x(6),y+60,3,'#000','stroke-dasharray="6 6"')+tx(x(6),y+92,'H = 6',{a:'middle',fs:26,b:1});
+ const hops=Math.min(8,Math.floor(sg(t,.4,4)*8+1e-6));o+=tx(x(0)-30,y+92,'links: '+hops,{fs:26,c:hops>6?RED:'#000'});
+ if(t>=4.2)o+=tx(x(8)+40,y-42,'REJECTED: 8 links > H',{a:'end',fs:30,b:1,c:RED,op:sg(t,4.2,4.5)});
+ const G=[['B1','GÉANT',36.0],['B1','ESnet',39.9],['B1+CSPF','GÉANT',17.2],['B1+CSPF','ESnet',25.9]],y0=560,s=6.2;
+ o+=tx(120,280,'Share of outputs longer than H = 6',{fs:26,op:sg(t,4.4,4.8)});
+ G.forEach((g,i)=>{const bx=200+i*330+(i>=2?120:0),st=4.6+i*.6,q=sg(t,st,st+.9),v=g[2]*q;
+  o+=rc(bx,y0-v*s,180,v*s,`fill="${RED}"`)+tx(bx+90,y0-v*s-12,v.toFixed(1)+'%',{a:'middle',fs:30,b:1,op:sg(t,st,st+.1)})+tx(bx+90,y0+34,g[1],{a:'middle',fs:24,op:sg(t,st,st+.1)});});
+ o+=tx(560,y0+70,'B1',{a:'middle',fs:26,b:1,op:sg(t,4.6,5)})+tx(1340,y0+70,'B1+CSPF',{a:'middle',fs:26,b:1,op:sg(t,5.8,6.2)});
+ return o+ln(120,y0,1620,y0,3);}},
+a6:{d:8.5,f(t){
+ const N=40,x0=140,x1=1560,X=i=>L(x0,x1,(i+.5)/N);let o='';const p=sg(t,.3,6.5),now=p*N;
+ o+=ln(x0,520,x1,520,3)+tx(x0,560,'0 h',{fs:22})+tx(x1,560,'150 h',{fs:22,a:'end'})+tx(832,560,'time, requests arriving in order',{fs:22,a:'middle'});
+ o+=tx(x0,90,'EARLIEST-H and Route B (exact)',{fs:26,b:1})+tx(x0,330,'B1+CSPF',{fs:26,b:1});
+ const rejE=i=>(i*7)%11==3, rejB=i=>rejE(i)||(i*5)%7==2||(i*3)%13==5;
+ let aE=0,aB=0;
+ for(let i=0;i<N;i++){if(i+.5>now)break;const x=X(i),q=sg(now,i+.5,i+1.1);
+  o+=ln(x,500,x,520,2);
+  const e=rejE(i),b=rejB(i);if(!e)aE++;if(!b)aB++;
+  o+=rc(x-12,170-12*q,24,24*q+0.01,e?'fill="none" stroke="#000" stroke-width="2"':'fill="#000"');
+  o+=rc(x-12,410-12*q,24,24*q+0.01,b?`fill="none" stroke="${RED}" stroke-width="2"`:'fill="#000"');
+  if(b&&!e)o+=tx(x,418,'×',{a:'middle',fs:22,c:RED});}
+ o+=tx(x1,90,'committed: '+aE,{a:'end',fs:26})+tx(x1,330,'committed: '+aB,{a:'end',fs:26});
+ o+=tx(x0,250,'filled = committed, hollow = rejected; red × = its path exceeds H and cannot be shortened (schematic)',{fs:20,op:.8});
+ o+=tx(832,625,'At H = 6 the exact methods end 7.8 to 14.2 points ahead of B1+CSPF on GÉANT and ESnet.',{a:'middle',fs:28,b:1,op:sg(t,6.7,7.2)});
+ return o;}},
+a7:{d:8.5,f(t){
+ const C=[['3 rates',29,'29×'],['10 rates',16,'16×'],['100 rates',2.7,'2.7×'],['≈ 450 rates',-2.79/0.92,'']],y0=360,s=150,lg=Math.log10;let o='';
+ o+=ln(100,y0,1600,y0,3)+tx(100,y0-12,'equal speed',{fs:20});
+ o+=tx(100,50,'↑ Route B faster than EARLIEST-H (log scale)',{fs:24})+tx(100,620,'↓ EARLIEST-H faster than Route B',{fs:24});
+ C.forEach((c,i)=>{const x=330+i*330,st=.6+i*1.6,q=sg(t,st,st+1.2),h=lg(Math.abs(c[1]))*s*q,up=c[1]>0;
+  o+=rc(x,up?y0-h:y0,180,h,`fill="#000"`);
+  o+=tx(x+90,up?y0+42:y0-16,c[0],{a:'middle',fs:24,op:sg(t,st,st+.2)});
+  if(up)o+=tx(x+90,y0-h-14,c[2],{a:'middle',fs:34,b:1,op:sg(t,st+.4,st+.8)});
+  else{const q2=sg(t,st+.8,st+1.2);o+=tx(x+90,y0+h+34,'ESnet: EARLIEST-H 0.92 s',{a:'middle',fs:24,b:1,op:q2})+tx(x+90,y0+h+66,'Route B 2.79 s',{a:'middle',fs:24,b:1,op:q2});}});
+ return o;}}
+};
+const sl=[...document.querySelectorAll('.slide')];let cur=0,raf=0;
+function fit(){const s=Math.min(innerWidth/1920,innerHeight/1080),st=document.getElementById('stage');st.style.transform=`translate(${(innerWidth-1920*s)/2}px,${(innerHeight-1080*s)/2}px) scale(${s})`}
+function play(el){cancelAnimationFrame(raf);const a=A[el.dataset.anim],svg=el.querySelector('svg'),t0=performance.now();
+ const fr=()=>{const t=Math.min(a.d,(performance.now()-t0)/1000);svg.innerHTML=a.f(t);if(t<a.d)raf=requestAnimationFrame(fr)};fr();}
+function go(i){cur=Math.max(0,Math.min(sl.length-1,i));sl.forEach((s,k)=>s.classList.toggle('on',k==cur));document.getElementById('pg').textContent=(cur+1)+' / '+sl.length;
+ cancelAnimationFrame(raf);if(sl[cur].dataset.anim)play(sl[cur]);history.replaceState(null,'','#'+(cur+1));}
+window.__final=(i)=>{go(i);const el=sl[i];if(el.dataset.anim){cancelAnimationFrame(raf);const a=A[el.dataset.anim];el.querySelector('svg').innerHTML=a.f(a.d)}};
+addEventListener('keydown',e=>{if(e.key=='ArrowRight'||e.key==' '||e.key=='PageDown'){e.preventDefault();go(cur+1)}else if(e.key=='ArrowLeft'||e.key=='PageUp'){e.preventDefault();go(cur-1)}else if(e.key=='f'||e.key=='F'){document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen()}else if(e.key=='Home')go(0);else if(e.key=='End')go(sl.length-1)});
+addEventListener('click',()=>go(cur+1));addEventListener('resize',fit);fit();{const h=location.hash.slice(1),n=(parseInt(h)||1)-1;h.endsWith("e")?__final(n):go(n)}
+</script></body></html>
