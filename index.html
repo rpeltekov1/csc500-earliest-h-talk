@@ -43,21 +43,21 @@ html,body{margin:0;height:100%;background:#fff;overflow:hidden}
 .terms{position:absolute;left:128px;right:128px;bottom:20px;font-size:17px;line-height:1.35;border-top:2px solid currentColor;padding-top:6px}
 .terms b{font-size:17px}
 svg.anim text{font-family:'OpenDyslexic','DejaVu Sans',Verdana,sans-serif}
-#pg{position:fixed;right:10px;bottom:6px;font:12px sans-serif;color:#888}
+#pg{position:fixed;right:10px;bottom:6px;font:12px sans-serif;color:#888}#cw{position:fixed;left:10px;bottom:6px;font:12px sans-serif;color:#888}
 </style></head><body>
 <div id="stage">
 <div class="slide"><section id="cover" class="inv">
 <div style="flex:1"></div>
 <h1>Earliest-completion advance reservation under a hop limit</h1>
-<p class="lead">EARLIEST-H, an exact hop-indexed search, tested against current practice</p>
+<p class="lead">EARLIEST-H: an exact hop-indexed search, tested against current practice</p>
 <div style="flex:1"></div>
-<p class="small">Rostislav Peltekov. CSC 500 Research Methods, Dr. Liudong Zuo. Department of Computer Science, California State University, Dominguez Hills. Final research presentation, 12 December 2026.</p>
+<p class="small">Rostislav Peltekov · CSC 500 Research Methods, Dr. Liudong Zuo · CSU Dominguez Hills · 12 December 2026</p>
 
 <div class="terms"><b>Terms</b> <b>EARLIEST-H</b> exact window search using HOP-WIDEST · <b>H</b> hop limit, the most links a path may use</div></section>
 </div>
 <div class="slide"><section id="problem">
 <h2>A flexible reservation must also respect a hop limit</h2>
-<p>A flexible request gives a volume D, a window [t<sub>E</sub>, t<sub>L</sub>] and a top rate M<sub>max</sub>; the scheduler of [1] picks the path, rate and start that finish earliest. Operators also cap a path at H links; OSCARS uses ten [1].</p>
+<p>Request: volume D, window [t<sub>E</sub>, t<sub>L</sub>], top rate M<sub>max</sub>. The scheduler [1] picks path, rate and start to finish earliest. Operators cap paths at H links (OSCARS: 10).</p>
 <div class="fig">
 <svg width="1664" height="270" viewBox="0 0 1664 300" preserveAspectRatio="xMinYMid meet" aria-label="Four nodes s, a, b, d. A direct link from s to d has 10 Gb/s free. A three-link chain s, a, b, d has 100 Gb/s free on every link. With H equal to 2, the chain is too long.">
 <g font-family="OpenDyslexic, DejaVu Sans, sans-serif" font-size="28" fill="#000">
@@ -73,9 +73,10 @@ svg.anim text{font-family:'OpenDyslexic','DejaVu Sans',Verdana,sans-serif}
 <text x="640" y="300">10 Gb/s, one link</text>
 </g>
 </svg>
-<p class="caption">Hop limit H = 2. Solid: one link, 10 Gb/s free. Dashed: three links, 100 Gb/s free each.</p>
+<p class="caption">H = 2. Solid: 1 link, 10 Gb/s free. Dashed: 3 links, 100 Gb/s each.</p>
 </div>
-<p>One widest-path label per node keeps only the chain at d, so <b>the only route within H is lost</b>. Pruning by hop distance [1, Sec. VI-C] removes nothing here.</p>
+<p>One widest-path label per node keeps only the chain at d: <b>the only legal route is lost</b>. Hop-distance pruning [1] removes nothing.</p>
+<style>section:has(.terms){padding-top:84px;}.terms{position:absolute;left:128px;right:128px;bottom:10px;font-size:18px;line-height:1.3;border-top:2px solid currentColor;padding-top:5px;}</style><p class="terms"><b>Terms</b> · <b>D</b> data volume · <b>[t<sub>E</sub>, t<sub>L</sub>]</b> earliest start, latest finish · <b>M<sub>max</sub></b> top rate the end systems can use · <b>H</b> hop limit, most links a path may use · <b>widest path</b> path whose narrowest link has the most free bandwidth · <b>label</b> best value kept per node</p>
 
 <div class="terms"><b>Terms</b> <b>D</b> data volume · <b>[t<sub>E</sub>, t<sub>L</sub>]</b> request window: earliest start, latest end · <b>M<sub>max</sub></b> highest rate the end systems can use · <b>H</b> hop limit, the most links a path may use · <b>Gb/s</b> gigabits per second</div></section>
 </div>
@@ -89,7 +90,8 @@ svg.anim text{font-family:'OpenDyslexic','DejaVu Sans',Verdana,sans-serif}
 <tr><td>Hop-indexed Bellman–Ford [3], [4]</td><td>No: static graph</td><td>Yes</td></tr>
 <tr><td><b>EARLIEST-H, this work</b></td><td><b>Yes</b></td><td><b>Yes, proved</b></td></tr>
 </table>
-<p>Contributions: EARLIEST-H, proved exact; a validated harness with practice-style baselines, among them Route B, an exact rate-first search built from CSPF; and experiments on three research networks, on fixed states and with committed arrivals.</p>
+<p>Contributions: EARLIEST-H, proved exact; a validated harness with practice-style baselines, incl. Route B (exact, built from CSPF); experiments on three networks, fixed states and committed arrivals.</p>
+<style>section:has(.terms){padding-top:84px;}.terms{position:absolute;left:128px;right:128px;bottom:10px;font-size:18px;line-height:1.3;border-top:2px solid currentColor;padding-top:5px;}</style><p class="terms"><b>Terms</b> · <b>CSPF</b> constrained shortest path first: drop links lacking the rate, take the fewest-hop path · <b>exact</b> returns the true optimum · <b>Route B</b> exact rate-first search built from CSPF · <b>rate, start</b> chosen by the scheduler, not the user</p>
 
 <div class="terms"><b>Terms</b> <b>CSPF</b> constrained shortest path first: prune links lacking the rate, then fewest-hop search · <b>Route B</b> exact rate-first search built from CSPF · <b>H</b> hop limit, the most links a path may use</div></section>
 </div>
@@ -97,9 +99,9 @@ svg.anim text{font-family:'OpenDyslexic','DejaVu Sans',Verdana,sans-serif}
 <h2>EARLIEST-H keeps the window search and replaces the path step</h2>
 <div class="row">
 <div class="col" style="flex:0 0 900px;">
-<p>Every window between capacity changes is tried; in each, HOP-WIDEST finds the widest route of at most H links:</p>
+<p>For every window between capacity changes, HOP-WIDEST finds the widest route of ≤ H links:</p>
 <div class="box"><p class="sym" style="font-size:32px;">W<sub>h</sub>(v) = max{ W<sub>h−1</sub>(v), max<sub>(u,v)</sub> min( W<sub>h−1</sub>(u), x<sub>uv</sub> ) }</p></div>
-<p>One label per node and hop count. Layer h reads only layer h − 1, so no route longer than H can form.</p>
+<p>One label per node and hop count; layer h reads only layer h − 1, so no route exceeds H.</p>
 </div>
 <div class="col">
 <div class="box"><h3>Exact</h3><p class="small">Proved by four lemmas.</p></div>
@@ -107,6 +109,7 @@ svg.anim text{font-family:'OpenDyslexic','DejaVu Sans',Verdana,sans-serif}
 <div class="box"><h3>Route B</h3><p class="small">Rate first, CSPF inside. Also exact. <span class="sym">O(R · q · (n + m))</span>, R rates</p></div>
 </div>
 </div>
+<style>section:has(.terms){padding-top:84px;}.terms{position:absolute;left:128px;right:128px;bottom:10px;font-size:18px;line-height:1.3;border-top:2px solid currentColor;padding-top:5px;}</style><p class="terms"><b>Terms</b> · <b>W<sub>h</sub>(v)</b> widest bottleneck of any route to v with ≤ h links · <b>x<sub>uv</sub></b> free bandwidth on link (u,v) for the whole window · <b>H</b> hop limit · <b>q</b> number of time steps (capacity change points) · <b>n, m</b> nodes, links · <b>R</b> distinct candidate rates · <b>O(·)</b> worst-case cost</p>
 
 <div class="terms"><b>Terms</b> <b>EARLIEST-H</b> exact window search using HOP-WIDEST · <b>H</b> hop limit, the most links a path may use · <b>W<sub>h</sub>(v)</b> widest bottleneck (largest minimum free bandwidth) of any route from the source to v with at most h links · <b>x<sub>uv</sub></b> free bandwidth on link (u, v) throughout the current window · <b>O(·)</b> order of growth of running time · <b>T<sub>0</sub> … T<sub>q</sub></b> step boundaries, times at which some link’s free bandwidth changes; q = number of steps · <b>n, m</b> numbers of nodes and links · <b>Route B</b> exact rate-first search built from CSPF · <b>CSPF</b> constrained shortest path first: prune links lacking the rate, then fewest-hop search · <b>R</b> number of distinct candidate rates (M<sub>max</sub> plus the free-bandwidth values)</div></section>
 </div>
@@ -114,11 +117,12 @@ svg.anim text{font-family:'OpenDyslexic','DejaVu Sans',Verdana,sans-serif}
 <div class="slide"><section id="validation">
 <h2>Validated three ways before any experiment</h2>
 <div class="stats">
-<div class="box"><p class="num">12,000</p><p class="small">random small instances against an exhaustive oracle: every path of at most H links, every start on a fine grid</p></div>
-<div class="box"><p class="num">0</p><p class="small">failures on seven checks for EARLIEST-H and five for the baselines, Route B included</p></div>
-<div class="box"><p class="num">32,400</p><p class="small">request and hop-limit pairs in the sweep where EARLIEST-H and Route B, built independently, agree</p></div>
+<div class="box"><p class="num">12,000</p><p class="small">random instances match an exhaustive oracle (every path ≤ H links, every start)</p></div>
+<div class="box"><p class="num">0</p><p class="small">failures: 7 checks on EARLIEST-H, 5 on the baselines</p></div>
+<div class="box"><p class="num">32,400</p><p class="small">request–H pairs where EARLIEST-H and the independent Route B agree</p></div>
 </div>
-<p>Every output also passes a certificate checker that rereads the raw capacity and confirms the rate on each link for the whole interval, the volume, the window and the hop count. Metamorphic tests confirm the direction of change: a larger H, M<sub>max</sub> or window never delays the finish.</p>
+<p>An independent certificate checker re-verifies every output: rate on each link, volume, window, hop count. Metamorphic tests: a larger H, M<sub>max</sub> or window never delays the finish.</p>
+<style>section:has(.terms){padding-top:84px;}.terms{position:absolute;left:128px;right:128px;bottom:10px;font-size:18px;line-height:1.3;border-top:2px solid currentColor;padding-top:5px;}</style><p class="terms"><b>Terms</b> · <b>oracle</b> brute force: every path ≤ H links, every start on a grid · <b>certificate checker</b> separate code that re-verifies each answer · <b>metamorphic test</b> checks the direction of change · <b>H</b> hop limit · <b>M<sub>max</sub></b> top rate</p>
 
 <div class="terms"><b>Terms</b> <b>EARLIEST-H</b> exact window search using HOP-WIDEST · <b>H</b> hop limit, the most links a path may use · <b>M<sub>max</sub></b> highest rate the end systems can use · <b>Route B</b> exact rate-first search built from CSPF</div></section>
 </div>
@@ -129,11 +133,12 @@ svg.anim text{font-family:'OpenDyslexic','DejaVu Sans',Verdana,sans-serif}
 <tr><th>Method</th><th>Path rule</th><th>Role</th></tr>
 <tr><td><b>EARLIEST-H</b></td><td>Widest within H</td><td>Proposed, exact</td></tr>
 <tr><td>Route B</td><td>CSPF per rate</td><td>Practice-style, exact</td></tr>
-<tr><td>B1</td><td>Widest, no limit</td><td>Search of [1] as published</td></tr>
+<tr><td>B1</td><td>Widest, no limit</td><td>[1] as published</td></tr>
 <tr><td>B1 + CSPF</td><td>B1’s schedule, fewest hops</td><td>Fairest repair of [1]</td></tr>
 <tr><td>CSPF at M<sub>max</sub></td><td>Fixed rate, fewest hops</td><td>Non-flexible practice</td></tr>
 </table>
-<p class="small">Abilene, GÉANT and ESnet from the Topology Zoo [5], 10 Gb/s per link. A: 3,600 paired requests on fixed states, H = 2 to 10. B: committed arrivals over 150 h, load ρ = 0.5, 1, 2. C: running time as the number of distinct rates grows.</p>
+<p class="small">Abilene, GÉANT, ESnet [5], 10 Gb/s links. A: 3,600 paired requests, fixed states, H = 2–10. B: committed arrivals, 150 h, load ρ = 0.5, 1, 2. C: run time vs. distinct rates.</p>
+<style>section:has(.terms){padding-top:84px;}.terms{position:absolute;left:128px;right:128px;bottom:10px;font-size:18px;line-height:1.3;border-top:2px solid currentColor;padding-top:5px;}</style><p class="terms"><b>Terms</b> · <b>B1</b> Balman’s widest-path search as published · <b>B1 + CSPF</b> B1’s rate and time, re-routed on the fewest-hop path · <b>CSPF at M<sub>max</sub></b> fixed top rate, no flexibility · <b>H</b> hop limit · <b>ρ</b> offered load (1 = demand equals capacity) · <b>paired</b> every method sees the same states and requests</p>
 
 <div class="terms"><b>Terms</b> <b>EARLIEST-H</b> exact window search using HOP-WIDEST · <b>Route B</b> exact rate-first search built from CSPF · <b>B1</b> Balman et al.’s widest-path search as published · <b>B1+CSPF</b> B1’s schedule with its path repaired by CSPF · <b>CSPF</b> constrained shortest path first: prune links lacking the rate, then fewest-hop search · <b>M<sub>max</sub></b> highest rate the end systems can use · <b>H</b> hop limit, the most links a path may use · <b>ρ</b> offered load · <b>Gb/s</b> gigabits per second</div></section>
 </div>
@@ -755,9 +760,10 @@ Q 787.065195 58.042438 779.984732 58.337314
 </defs>
 </svg>
 
-<p class="caption">Share of 120 paired requests per state served by the exact optimum, 10 states per cell; square: no hop limit.</p>
+<p class="caption">Requests served by the exact optimum; 120 per state, 10 states per cell. Square: no limit.</p>
 </div>
-<p>At H = 10, the OSCARS default, the limit costs at most 0.6 points. At H = 6 on ESnet under heavy load it costs 11 points: 52.5% served against 63.8%. The cost grows with the network’s diameter and its load.</p>
+<p>H = 10 (OSCARS default): ≤ 0.6 points. H = 6, ESnet, heavy load: 11 points (52.5% vs 63.8% served). Cost grows with diameter and load.</p>
+<style>section:has(.terms){padding-top:84px;}.terms{position:absolute;left:128px;right:128px;bottom:10px;font-size:18px;line-height:1.3;border-top:2px solid currentColor;padding-top:5px;}</style><p class="terms"><b>Terms</b> · <b>served</b> share of requests the method can schedule · <b>points</b> percentage points of requests served · <b>H</b> hop limit · <b>diameter</b> most hops between any two nodes (Abilene 5, GÉANT 8, ESnet 9) · <b>state</b> a fixed set of background reservations</p>
 
 <div class="terms"><b>Terms</b> <b>H</b> hop limit, the most links a path may use · <b>points</b> percentage points of requests served</div></section>
 </div>
@@ -1190,10 +1196,11 @@ Q 471.565444 187.277108 470.780465 187.641535
 <p class="caption">Outputs longer than H, pooled over load.</p>
 </div>
 <div class="col">
-<div class="box"><p class="small">At H = 6, B1 breaks the limit on <b>40%</b> of ESnet outputs; re-routing its schedule with CSPF still leaves <b>26%</b>. Every one of them needs a later finish or a reject.</p></div>
-<div class="box"><p class="small">CSPF at a fixed top rate respects H but serves up to <b>27.5 points</b> fewer: 49.0% against 76.5% on GÉANT at H = 10, heavy load.</p></div>
+<div class="box"><p class="small">H = 6, ESnet: B1 breaks the limit on <b>40%</b> of outputs; CSPF re-routing still leaves <b>26%</b>, each needing a later finish or a reject.</p></div>
+<div class="box"><p class="small">Fixed-rate CSPF respects H but serves up to <b>27.5 points</b> fewer (GÉANT, H = 10, heavy: 49.0% vs 76.5%).</p></div>
 </div>
 </div>
+<style>section:has(.terms){padding-top:84px;}.terms{position:absolute;left:128px;right:128px;bottom:10px;font-size:18px;line-height:1.3;border-top:2px solid currentColor;padding-top:5px;}</style><p class="terms"><b>Terms</b> · <b>H</b> hop limit · <b>B1</b> Balman’s search as published · <b>CSPF</b> constrained shortest path first · <b>output longer than H</b> path breaks the limit, counted as a reject · <b>points</b> percentage points of requests served</p>
 
 <div class="terms"><b>Terms</b> <b>H</b> hop limit, the most links a path may use · <b>B1</b> Balman et al.’s widest-path search as published · <b>B1+CSPF</b> B1’s schedule with its path repaired by CSPF · <b>CSPF</b> constrained shortest path first: prune links lacking the rate, then fewest-hop search · <b>points</b> percentage points of requests served</div></section>
 </div>
@@ -1738,9 +1745,10 @@ Q 746.488492 118.878049 727.607429 126.980397
 </defs>
 </svg>
 
-<p class="caption">Committed arrivals over 150 h, H = 6, 3 seeds per point. At H = 10 all four are within 3.5 points.</p>
+<p class="caption">150 h of committed arrivals, H = 6, 3 seeds. At H = 10 all four are within 3.5 points.</p>
 </div>
-<p>At H = 6 the repaired published search accepts 8 to 14 points fewer on GÉANT and ESnet. Fixed-rate CSPF trails by only 1 to 3.5 points: capacity it leaves unused serves later requests.</p>
+<p>H = 6: repaired B1 accepts 8–14 points fewer on GÉANT and ESnet. Fixed-rate CSPF trails by only 1–3.5: its unused capacity serves later requests.</p>
+<style>section:has(.terms){padding-top:84px;}.terms{position:absolute;left:128px;right:128px;bottom:10px;font-size:18px;line-height:1.3;border-top:2px solid currentColor;padding-top:5px;}</style><p class="terms"><b>Terms</b> · <b>committed arrivals</b> requests arrive one by one and each accepted reservation stays booked · <b>H</b> hop limit · <b>seed</b> one random arrival sequence · <b>points</b> percentage points of requests accepted</p>
 
 <div class="terms"><b>Terms</b> <b>H</b> hop limit, the most links a path may use · <b>B1+CSPF</b> B1’s schedule with its path repaired by CSPF · <b>CSPF</b> constrained shortest path first: prune links lacking the rate, then fewest-hop search · <b>Route B</b> exact rate-first search built from CSPF · <b>EARLIEST-H</b> exact window search using HOP-WIDEST · <b>points</b> percentage points of requests served · <b>ρ</b> offered load</div></section>
 </div>
@@ -1753,7 +1761,7 @@ Q 746.488492 118.878049 727.607429 126.980397
 <div class="box"><p class="num" style="white-space:nowrap;">290 ms</p><p class="small">EARLIEST-H, median, ESnet, heavy load</p></div>
 <div class="box"><p class="num" style="white-space:nowrap;">8 ms</p><p class="small">Route B, same requests, 5 rates</p></div>
 </div>
-<p class="small">With few distinct free rates, Route B tries each one with CSPF, while EARLIEST-H pays for q² windows. With many rates the order flips: at about 450 rates on ESnet, EARLIEST-H takes 0.92 s and Route B 2.79 s.</p>
+<p class="small">Few rates: Route B runs one CSPF per rate; EARLIEST-H pays for q² windows. Many rates flip it: at ~450 rates (ESnet), EARLIEST-H 0.92 s vs Route B 2.79 s.</p>
 </div>
 <div class="col">
 <svg width="760" viewBox="0 0 471.218306 290.875937" role="img" aria-label="Median time per request against the number of distinct rates R, on GÉANT and ESnet with 1,600 reservations, log scales. Route B's time grows with R; EARLIEST-H's does not, and the two cross near 100 rates on ESnet." xmlns="http://www.w3.org/2000/svg" version="1.1">
@@ -2377,21 +2385,24 @@ L 363.469455 215.287969
 <p class="caption">Background rates drawn from 3, 10, 100 or 1,000 levels.</p>
 </div>
 </div>
+<style>section:has(.terms){padding-top:84px;}.terms{position:absolute;left:128px;right:128px;bottom:10px;font-size:18px;line-height:1.3;border-top:2px solid currentColor;padding-top:5px;}</style><p class="terms"><b>Terms</b> · <b>median</b> middle running time over the requests · <b>rates</b> distinct free-bandwidth values a request can use (R) · <b>q²</b> number of time windows, q = time steps (≈ 350 here) · <b>CSPF</b> constrained shortest path first · <b>levels</b> sizes background rates are drawn from</p>
 
 <div class="terms"><b>Terms</b> <b>EARLIEST-H</b> exact window search using HOP-WIDEST · <b>Route B</b> exact rate-first search built from CSPF · <b>CSPF</b> constrained shortest path first: prune links lacking the rate, then fewest-hop search · <b>T<sub>0</sub> … T<sub>q</sub></b> step boundaries, times at which some link’s free bandwidth changes; q = number of steps · <b>R</b> number of distinct candidate rates (M<sub>max</sub> plus the free-bandwidth values)</div></section>
 </div>
 <div class="slide" data-anim="a7"><section><h2>Route B’s lead shrinks as rates grow, then reverses</h2><svg class="anim" viewBox="0 0 1664 640" width="1664" height="640"></svg><div class="terms"><b>Terms</b> <b>Route B</b> exact rate-first search built from CSPF · <b>EARLIEST-H</b> exact window search using HOP-WIDEST · <b>R</b> number of distinct candidate rates (M<sub>max</sub> plus the free-bandwidth values)</div></section></div>
 <div class="slide"><section id="limits">
 <h2>Limitations</h2>
-<p>Capacities are uniform at 10 Gb/s and background load is synthetic, so absolute acceptance rates are illustrative; the comparisons between methods are paired and hold for each state. Time is continuous and a reservation keeps one rate and one path; real systems book in slots and may split a transfer. The simulation commits requests in arrival order with no preemption or renegotiation. Running times come from Python on one machine, so ratios matter more than seconds.</p>
-<p>Future work: a multi-objective version that trades finish time against hop count, and a hybrid that runs Route B when the number of distinct rates is small and EARLIEST-H when it is large.</p>
+<p>Uniform 10 Gb/s links and synthetic load: absolute rates are illustrative; paired comparisons hold per state. Continuous time, one rate and one path per reservation; real systems book in slots and may split transfers. Arrival-order commits, no preemption. Python timings: ratios, not seconds.</p>
+<p>Future work: trade finish time against hop count; a hybrid that runs Route B when rates are few, EARLIEST-H when many.</p>
+<style>section:has(.terms){padding-top:84px;}.terms{position:absolute;left:128px;right:128px;bottom:10px;font-size:18px;line-height:1.3;border-top:2px solid currentColor;padding-top:5px;}</style><p class="terms"><b>Terms</b> · <b>slots</b> fixed booking intervals real systems use · <b>preemption</b> evicting a booked reservation · <b>synthetic</b> randomly generated background load · <b>paired</b> same states and requests for every method</p>
 
 <div class="terms"><b>Terms</b> <b>Route B</b> exact rate-first search built from CSPF · <b>EARLIEST-H</b> exact window search using HOP-WIDEST · <b>R</b> number of distinct candidate rates (M<sub>max</sub> plus the free-bandwidth values) · <b>Gb/s</b> gigabits per second</div></section>
 </div>
 <div class="slide"><section id="conclusion" class="inv">
 <h2 style="border-color:var(--on-invert);">Conclusion</h2>
-<p class="lead">A flexible reservation can respect a hop limit exactly at almost no cost in requests served, if the search is built for the limit.</p>
-<p>EARLIEST-H is proved exact and matched an exhaustive oracle on 12,000 instances. Balman’s search breaks the limit on up to 40% of outputs at H = 6, and repairing its path does not save them. Fixed-rate CSPF is legal but serves up to 27.5 points fewer. Under committed arrivals the exact methods keep a lead of up to 14 points at H = 6. Route B, the exact search built from current practice, is faster when rates are few; EARLIEST-H when they number in the hundreds.</p>
+<p class="lead">A flexible reservation can respect a hop limit exactly at almost no cost, if the search is built for it.</p>
+<p>EARLIEST-H: proved exact, matches the oracle on 12,000 instances. Balman’s search breaks H = 6 on up to 40% of outputs; repair doesn’t save them. Fixed-rate CSPF: legal, up to 27.5 points fewer. Committed arrivals: exact methods lead by up to 14 points at H = 6. Route B is faster with few rates; EARLIEST-H with hundreds.</p>
+<style>section:has(.terms){padding-top:84px;}.terms{position:absolute;left:128px;right:128px;bottom:10px;font-size:18px;line-height:1.3;border-top:2px solid currentColor;padding-top:5px;}</style><p class="terms"><b>Terms</b> · <b>H</b> hop limit · <b>exact</b> returns the true optimum · <b>CSPF</b> constrained shortest path first · <b>points</b> percentage points of requests served · <b>Route B</b> exact rate-first search built from CSPF</p>
 
 <div class="terms"><b>Terms</b> <b>EARLIEST-H</b> exact window search using HOP-WIDEST · <b>Route B</b> exact rate-first search built from CSPF · <b>CSPF</b> constrained shortest path first: prune links lacking the rate, then fewest-hop search · <b>H</b> hop limit, the most links a path may use · <b>points</b> percentage points of requests served</div></section>
 </div>
@@ -2404,11 +2415,11 @@ L 363.469455 215.287969
 <p>[4] R. Guérin and A. Orda, “Computing shortest paths for any number of hops,” IEEE/ACM Trans. Netw., vol. 10, no. 5, pp. 613–620, Oct. 2002.</p>
 <p>[5] S. Knight, H. X. Nguyen, N. Falkner, R. Bowden, and M. Roughan, “The Internet Topology Zoo,” IEEE J. Sel. Areas Commun., vol. 29, no. 9, pp. 1765–1775, Oct. 2011.</p>
 </div>
-<p class="small">Individual project. Claude (Anthropic) wrote the Python evaluation harness and these slides from my formulation, design and decisions; every result was checked against an exhaustive oracle and an independent certificate checker, and I can explain and defend each part.</p>
+<p class="small">Individual project. Claude (Anthropic) wrote the harness and slides from my formulation, design and decisions; every result was checked by the oracle and an independent certificate checker.</p>
 
 </section>
 </div>
-</div><div id="pg"></div>
+</div><a id="cw" href="code.html" onclick="event.stopPropagation()">code walkthrough</a><div id="pg"></div>
 <script>
 const F="font-family=\"OpenDyslexic, DejaVu Sans, Verdana, sans-serif\"";
 const cl=(x)=>Math.max(0,Math.min(1,x)), sg=(t,a,b)=>cl((t-a)/(b-a)), L=(a,b,p)=>a+(b-a)*p;
